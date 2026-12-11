@@ -254,7 +254,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
       <div class="pass"><p><strong>Down:</strong> the brief, the metric, the counter-metric and the agreed examples.</p><p><strong>Up:</strong> a weekly measure of what shipped, how the work moved and what went wrong.</p></div>
       <div class="layer below"><h4>Below the line: an engineering workflow</h4><p>The engineering team's own enforced steps: brief, spec, slices, gated review, bug hunt and testing, release with a go-live audit, and a weekly measure.</p></div>
     </div>
-    <div class="note"><strong>When no engineering team is in the loop,</strong> whoever built it shouldn't be the only one to check it. A go-live gate covering tests, security, cost, data and the way back is that second authority. It is built and tested on an invented prototype, and has not yet run on real work. The accountable person still decides.</div>
+    <div class="note"><strong>When no engineering team is in the loop,</strong> whoever built it shouldn't be the only one to check it. A go-live gate covering tests, security, cost, data and the way back is that second authority. It is built and tested on an invented prototype, and has run on our own work, with no result accepted yet. The accountable person still decides.</div>
     <div class="note"><strong>When a prototype becomes a product,</strong> with real users, real data or money, it should move onto an engineering workflow. The brief, measures and agreed examples go with it.</div>
   </section>
   <section id="motions">
@@ -264,7 +264,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   </section>
   <section id="simulation">
     <h2>Watch a simulation</h2>
-    <p class="lead">One request, a car park pay station that gives no change, taken to accepted working software by three models from three providers. A person accepts. The scenario is invented, so you can see the whole method in under three minutes.</p>
+    <p class="lead">One request, a car park pay station that gives no change, taken to working software that passes its scenarios by three models from three providers, ready for a person to accept. The scenario is invented, so you can see the whole method in under three minutes.</p>
     <div class="sim">
       <video controls preload="metadata" poster="simulation/poster.jpg">
         <source src="simulation/mechos-bdd-simulation.mp4" type="video/mp4">
@@ -300,9 +300,9 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   </section>
   <section>
     <h2>Every step goes through the same gates</h2>
-    <p class="lead">Whoever runs a line, every piece of agent work follows this loop.</p>
+    <p class="lead">Whoever runs a line, agent work is designed to follow this loop.</p>
     <div class="steps">{steps_html}</div>
-    <div class="note"><strong>Autonomy is earned, not assumed.</strong> The risk of each change sets how much a person checks. A change that touches money, personal data, security or production gets a second reviewer and a tested way back. A person always signs off the spec and the merge.</div>
+    <div class="note"><strong>Autonomy is earned, not assumed.</strong> The risk of each change sets how much a person checks. A change that touches money, personal data, security or production gets a second reviewer and a tested way back. A person is meant to sign off the spec and the merge.</div>
   </section>
   <section id="lines">
     <h2>Lines you can start with</h2>
@@ -316,7 +316,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   </section>
   <section>
     <h2>Works with Anthropic, OpenAI and xAI</h2>
-    <p class="lead">MechOS isn't tied to one model. Whichever one your team works in leads. The names below are our defaults. The reviewer always comes from a different provider to the one that did the work.</p>
+    <p class="lead">MechOS isn't tied to one model. Whichever one your team works in leads. The names below are our defaults. Where it can, the reviewer comes from a different provider to the one that did the work.</p>
     <div class="steps">
       <div class="step"><span class="num">Anthropic</span><h4>Claude leads by default</h4><p>Claude scopes, drafts and checks its own work against the agreed acceptance.</p></div>
       <div class="step"><span class="num">OpenAI</span><h4>Codex reviews</h4><p>Codex reviews read-only, so the review stays independent of the build.</p></div>
@@ -345,7 +345,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <a class="btn" href="{MAILTO}">{CONTACT}</a>
   </div>
 </main>
-<footer class="wrap"><p>Developed by Mechanical Rock UK. &copy; 2026 Mechanical Rock UK. MechOS is closed source. This overview is shared with invited readers.</p><p>Anthropic, Claude, OpenAI, Codex, xAI and Grok are trade marks of their owners. "Works with" means MechOS runs on their models. It doesn't mean a partnership.</p></footer>
+<footer class="wrap"><p>Developed by Mechanical Rock UK. &copy; 2026 Mechanical Rock UK. MechOS is closed source. This overview is public; MechOS itself is not.</p><p>Anthropic, Claude, OpenAI, Codex, xAI and Grok are trade marks of their owners. "Works with" means MechOS runs on their models. It doesn't mean a partnership.</p></footer>
 </body>
 </html>
 """
