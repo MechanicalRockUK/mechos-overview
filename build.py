@@ -19,6 +19,16 @@ logo = logo.replace("<svg ", '<svg class="logo" ', 1)
 icon = (MECHOS / "docs" / "images" / "mechos-mark.svg").read_text(encoding="utf-8")
 (HERE / "mechos-mark.svg").write_text(icon, encoding="utf-8")
 
+outcomes = [
+    ("Sponsor", "Measured value", "Today's position written down with sources and dates. One measure that should move, one that must not get worse, and a weekly read of both."),
+    ("Product or business owner", "Faster decisions", "The choice on one page with its evidence, and examples of the right behaviour that you agree before anything is built."),
+    ("Founder in a Labs engagement", "A prototype you can judge", "A small test of the idea against agreed examples, and a planned handover to an engineering team when it becomes a product."),
+    ("Accountable for go-live", "A safer go-live", "A named person's yes before release. An independent go-live check for when no engineering team is involved, built and tested on an invented prototype."),
+]
+outcomes_html = "".join(
+    f'<div class="card"><p class="who">{escape(who)}</p><h4>{escape(h)}</h4><p>{escape(p)}</p></div>'
+    for who, h, p in outcomes)
+
 steps = [
     ("A seat drafts", "Each agent has one job, the skills it follows and only the tools it needs."),
     ("Claims are checked", "Every number and claim is tested against its source before anything goes out."),
@@ -26,11 +36,13 @@ steps = [
     ("A named person decides", "Nothing leaves until its approver says yes. Agents never send."),
 ]
 
+ENG = "Engineering IP, below the line. "
+
 groups = [
     ("Delivery", "Get engagements done faster, and the same way every time.", [
         ("Requirements to acceptance", "A request turned into examples and checks the team can build to."),
         ("Product discovery", "A testable bet, an experiment plan and a pilot before anyone builds."),
-        ("Agentic delivery line", "Changes built by agents with a signed-off spec and merge, and review set by risk."),
+        ("Agentic delivery line", ENG + "Changes built by agents with a signed-off spec and merge, and review set by risk."),
         ("Proposal to SOW", "Reader-specific proposals and statements of work, with every claim checked."),
         ("Handover that sticks", "Your team runs a full cycle without us, with the runbook to prove it."),
     ]),
@@ -69,29 +81,34 @@ def read_pack(path):
                 out.append(l[2:])
         return out
 
-    return dict(name=name, kind=kind.strip(), what=what.strip(), sees=sees,
+    return dict(slug=path.stem, name=name, kind=kind.strip(), what=what.strip(), sees=sees,
                 gets=section("What the client gets"), worked=section("How we know it worked"))
 
 
-PACK_ORDER = ["ai-kickstarter", "delivery-signal-scan", "integration-risk-scan", "ai-ways-of-working",
-              "measure-what-matters", "bdd-kickstart", "devops-kickstart", "maturity-review",
-              "well-architected-review", "assess"]
+# Business-facing lines come first. Engineering-only lines are labelled and come last.
+ENGINEERING = ["integration-risk-scan", "devops-kickstart", "well-architected-review"]
+PART_ENGINEERING = ["ai-kickstarter", "bdd-kickstart", "assess"]
+PACK_ORDER = ["ai-kickstarter", "delivery-signal-scan", "maturity-review", "measure-what-matters",
+              "ai-ways-of-working", "bdd-kickstart", "assess"] + ENGINEERING
+ENG_LABEL = "Engineering IP, below the line"
 packs = [read_pack(MECHOS / "mechos" / "accelerators" / f"{slug}.md") for slug in PACK_ORDER]
 
 
 def pack_card(k):
     gets = "".join(f"<li>{escape(g)}</li>" for g in k["gets"])
     kind = "Grew from a discovery offer" if k["kind"].startswith("Discovery") else "Grew from a kickstart"
-    return (f'<article class="pack"><div class="tags"><span class="kind">{escape(kind)}</span></div>'
+    label = ENG_LABEL if k["slug"] in ENGINEERING else f"Part {ENG_LABEL}" if k["slug"] in PART_ENGINEERING else ""
+    eng = f'<span class="eng">{label}</span>' if label else ""
+    return (f'<article class="pack"><div class="tags"><span class="kind">{escape(kind)}</span>{eng}</div>'
             f'<h4>{escape(k["name"])}</h4><p>{escape(k["what"])}</p>'
-            f'<h5>In the simulation you see</h5><p class="sees">{escape(k["sees"])}</p>'
+            f'<h5>The simulation is designed to show</h5><p class="sees">{escape(k["sees"])}</p>'
             f'<h5>When it runs, you get</h5><ul>{gets}</ul></article>')
 
 
 packs_html = "".join(pack_card(k) for k in packs)
 
 parts = [
-    ("Runtimes", "Claude leads, Codex reviews read-only, and Grok adds a third view where the data allows."),
+    ("Runtimes", "The one your team works in leads. A model from another provider reviews read-only, where the data rules allow."),
     ("Seats", "Agents with one job each, the tools that job needs and nothing more."),
     ("Skills", "The written method each seat follows, so the work is done the same way every time."),
     ("Gates", "Acceptance agreed first, every claim checked, a second-model review and a named person's yes."),
@@ -108,7 +125,7 @@ motions_html = "".join(
     f'<div class="motion"><span class="num">{n}</span><h4>{escape(h)}</h4><p>{escape(t)}</p><span class="map">Mechanical Rock: {escape(m)}</span></div>'
     for n, h, t, m in motions)
 
-functions = ["Business and strategy", "Business analysis", "Requirements", "Product", "Development and QA", "HR and people", "Operations"]
+functions = ["Business and strategy", "Business analysis", "Requirements", "Product", "HR and people", "Operations"]
 
 
 def cards(items):
@@ -130,7 +147,7 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>MechOS by Mechanical Rock</title>
-<meta name="description" content="MechOS is the system Mechanical Rock delivers with. See it run on your work in a live simulation, then implement it with your team.">
+<meta name="description" content="MechOS is for business leaders who answer for software: faster decisions, safer go-live and measured value. By Mechanical Rock.">
 <link rel="icon" href="mechos-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,6 +195,14 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .pack ul{{margin:0;padding-left:18px;font-size:14px}}
 .tags{{display:flex;gap:8px;flex-wrap:wrap}}
 .kind{{background:var(--ch);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}}
+.eng{{background:#FDF1DD;color:var(--goldd);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}}
+.who{{font-size:13px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teald)}}
+.layers{{display:grid;gap:12px;margin-top:16px}}
+.layer{{border:2px solid var(--teal);background:var(--tint);border-radius:14px;padding:18px 22px}}
+.layer.below{{border-color:var(--line);background:var(--lg)}}
+.layer h4{{margin:0 0 6px;font-size:20px}}
+.layer p,.pass p{{margin:0;font-size:15px}}
+.pass{{border-top:3px dashed var(--gold);border-bottom:3px dashed var(--gold);padding:12px 22px}}
 .len{{background:#FDF1DD;color:var(--goldd);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}}
 .parts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}}
 .part{{background:var(--lg);border-left:5px solid var(--teal);border-radius:10px;padding:14px 16px}}
@@ -209,18 +234,28 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
 <header>
   <div class="wrap">
     {logo}
-    <h1>Agents draft. People decide.</h1>
-    <p>MechOS is the system Mechanical Rock delivers with. It runs agent work through the same gates every time, on our own business first and then on yours. See it run on your work before you change anything.</p>
+    <h1>Decide sooner. Go live safely. Know what it was worth.</h1>
+    <p>MechOS is for the business leaders who answer for software. It helps you agree what to build, check it before it goes out and measure whether it worked. Agents draft. People decide.</p>
     <a class="btn" href="{MAILTO_SIM}">Book a live simulation</a>
-    <a class="btn alt" href="#motions">How it works with you</a>
-    <p class="works">Works with Anthropic, OpenAI and xAI</p>
+    <a class="btn alt" href="#layers">Where it sits</a>
   </div>
 </header>
 <main class="wrap">
-  <section>
-    <h2>A system, not a list of services</h2>
-    <p class="lead">MechOS has five working parts. Every line of work we run uses all five.</p>
-    <div class="parts">{parts_html}</div>
+  <section id="outcomes">
+    <h2>What you're after</h2>
+    <p class="lead">These are what MechOS is for. No client engagement has run it yet, so they are aims and not proven results.</p>
+    <div class="cards">{outcomes_html}</div>
+  </section>
+  <section id="layers">
+    <h2>Above the line and below it</h2>
+    <p class="lead">MechOS isn't a tool for engineering teams. It sits above their workflow. This is how the two are designed to meet. The link between them has not been run yet, and a person passes the information across.</p>
+    <div class="layers">
+      <div class="layer"><h4>Above the line: MechOS</h4><p>What to build and why. The measure that should move and the one that must not get worse. Examples of what right looks like. Who says yes. Whether to keep, change or stop.</p></div>
+      <div class="pass"><p><strong>Down:</strong> the brief, the metric, the counter-metric and the agreed examples.</p><p><strong>Up:</strong> a weekly measure of what shipped, how the work moved and what went wrong.</p></div>
+      <div class="layer below"><h4>Below the line: an engineering workflow</h4><p>The engineering team's own enforced steps: brief, spec, slices, gated review, bug hunt and testing, release with a go-live audit, and a weekly measure.</p></div>
+    </div>
+    <div class="note"><strong>When no engineering team is in the loop,</strong> whoever built it shouldn't be the only one to check it. A go-live gate covering tests, security, cost, data and the way back is that second authority. It is built and tested on an invented prototype, and has not yet run on real work. The accountable person still decides.</div>
+    <div class="note"><strong>When a prototype becomes a product,</strong> with real users, real data or money, it should move onto an engineering workflow. The brief, measures and agreed examples go with it.</div>
   </section>
   <section id="motions">
     <h2>Simulate, Implement, Run</h2>
@@ -271,33 +306,38 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   </section>
   <section id="lines">
     <h2>Lines you can start with</h2>
-    <p class="lead">A line is MechOS pointed at one kind of work. These ten grew from Mechanical Rock's kickstarts and discovery offers, and each one starts with a live simulation.</p>
+    <p class="lead">A line is MechOS pointed at one kind of work. These ten grew from Mechanical Rock's kickstarts and discovery offers, and each is written to start with a live simulation. None has been run as a line yet. Those marked engineering IP are build-side work, below the line.</p>
     <div class="packs">{packs_html}</div>
   </section>
   <section id="accelerators">
-    <h2>More lines MechOS can run</h2>
-    <p class="lead">The same system runs across delivery, client teams and multi-agent work.</p>
+    <h2>More lines, described but not yet run</h2>
+    <p class="lead">The same system is designed to work across delivery, client teams and multi-agent work. Some of these are proposals.</p>
     {groups_html}
   </section>
   <section>
     <h2>Works with Anthropic, OpenAI and xAI</h2>
-    <p class="lead">MechOS isn't tied to one model. Each job goes to the model that suits it, and the reviewer always comes from a different provider to the one that did the work.</p>
+    <p class="lead">MechOS isn't tied to one model. Whichever one your team works in leads. The names below are our defaults. The reviewer always comes from a different provider to the one that did the work.</p>
     <div class="steps">
-      <div class="step"><span class="num">Anthropic</span><h4>Claude leads</h4><p>Claude scopes, drafts and checks its own work against the agreed acceptance.</p></div>
+      <div class="step"><span class="num">Anthropic</span><h4>Claude leads by default</h4><p>Claude scopes, drafts and checks its own work against the agreed acceptance.</p></div>
       <div class="step"><span class="num">OpenAI</span><h4>Codex reviews</h4><p>Codex reviews read-only, so the review stays independent of the build.</p></div>
       <div class="step"><span class="num">xAI</span><h4>Grok adds a third view</h4><p>Grok joins as an optional third reviewer or worker, where the data rules allow it.</p></div>
     </div>
     <div class="chips"><span>Built with your team, not just for them</span><span>Small expert teams</span><span>Proof before claims</span><span>Community first</span><span>Honest numbers</span></div>
   </section>
   <section>
+    <h2>The working parts</h2>
+    <p class="lead">Under the outcomes sit five parts. Every line of work uses all five.</p>
+    <div class="parts">{parts_html}</div>
+  </section>
+  <section>
     <h2>Across the business</h2>
-    <p class="lead">MechOS isn't only for engineers. The same rules work wherever people and agents share the work.</p>
+    <p class="lead">The same rules work wherever people and agents share the work.</p>
     <div class="chips">{chips}</div>
   </section>
   <section>
     <h2>Where it stands</h2>
     <p class="lead">We hold ourselves to the rule we ask of agents: claim only what you can show.</p>
-    <p>We're proving MechOS on our own work first. The lines grew from work Mechanical Rock has delivered for years, and they're being set up on MechOS now. A simulation shows you exactly what runs today, and we'll tell you what hasn't been run yet.</p>
+    <p>We're proving MechOS on our own work first. The lines grew from Mechanical Rock's kickstarts and discovery offers, and they're being set up on MechOS now. A simulation shows you exactly what runs today, and we'll tell you what hasn't been run yet.</p>
   </section>
   <div class="cta">
     <h2>See it run on your work</h2>
