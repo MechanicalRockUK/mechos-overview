@@ -192,6 +192,13 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .map{{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.8}}
 .sees{{font-size:14px;background:var(--lg);border-radius:8px;padding:8px 10px}}
 .chips span{{background:var(--tint);color:var(--teald);font-weight:700;padding:8px 14px;border-radius:999px}}
+.sim{{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start;margin-top:20px}}
+.sim video{{width:100%;border-radius:14px;background:var(--ch);display:block}}
+.sim ol{{margin:0;padding-left:20px;font-size:15px}}
+.sim li{{margin:0 0 8px}}
+.simlinks{{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}}
+.simlinks a{{background:var(--tint);color:var(--teald);font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none}}
+@media (max-width:800px){{.sim{{grid-template-columns:1fr}}}}
 .cta{{background:var(--ch);color:#fff;border-radius:20px;padding:40px;margin:56px 0}}
 .cta h2{{color:var(--gold)}}
 footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
@@ -219,6 +226,31 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <h2>Simulate, Implement, Run</h2>
     <p class="lead">Working with us runs in three motions. How long each takes depends on your work, not on a workshop agenda.</p>
     <div class="motions">{motions_html}</div>
+  </section>
+  <section id="simulation">
+    <h2>Watch a simulation</h2>
+    <p class="lead">One request, a car park pay station that gives no change, taken to accepted working software by three models from three providers. A person accepts. The scenario is invented, so you can see the whole method in under three minutes.</p>
+    <div class="sim">
+      <video controls preload="metadata" poster="simulation/poster.jpg">
+        <source src="simulation/mechos-bdd-simulation.mp4" type="video/mp4">
+        <track kind="captions" src="simulation/mechos-bdd-simulation.vtt" srclang="en" label="English" default>
+      </video>
+      <div>
+        <ol>
+          <li>The owner asks for a pay station that gives no change.</li>
+          <li>Claude writes the acceptance: rules and examples.</li>
+          <li>Grok reviews it cold and finds 23 issues, including a wrong sum.</li>
+          <li>Claude settles each one: 28 scenarios in one file.</li>
+          <li>Codex writes the tests first, then the engine, until all 28 pass.</li>
+          <li>Claude reads it back and re-runs every scenario.</li>
+          <li>The owner accepts. Only a person can.</li>
+        </ol>
+        <div class="simlinks">
+          <a href="simulation/pay-station-prototype.html">Try the pay station</a>
+          <a href="simulation/mechos-bdd-written-explainer.html">Read how it works</a>
+        </div>
+      </div>
+    </div>
   </section>
   <section>
     <h2>Every step goes through the same gates</h2>

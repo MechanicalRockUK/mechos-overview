@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00.000 --> 00:06.760
+This is how a MechOS behaviour-driven simulation works, using three different AI models.
+
+00:06.600 --> 00:10.760
+The demo is a car park pay station that gives no change.
+
+00:10.640 --> 00:13.000
+Everything in it is invented.
+
+00:12.880 --> 00:14.920
+It starts with the owner.
+
+00:14.800 --> 00:20.280
+They ask for the pay station, and they are the only person who can accept the result.
+
+00:20.160 --> 00:27.160
+Claude writes the acceptance card first: ten rules, twelve worked examples with real coin values,
+
+00:27.040 --> 00:30.520
+some of them cases where the machine must refuse.
+
+00:30.400 --> 00:37.053
+Then Grok reads it cold, as an independent reviewer, and asks what is missing or wrong.
+
+00:36.907 --> 00:42.200
+It came back with twenty-three findings, including one sum that was simply wrong.
+
+00:42.720 --> 00:48.680
+Claude settles every point Grok raised and writes one file: twenty-eight scenarios,
+
+00:48.560 --> 00:52.040
+fourteen of them cases where the machine must refuse.
+
+00:52.160 --> 00:55.200
+Codex then builds it, tests first.
+
+00:55.280 --> 01:00.280
+It wrote the tests, watched all twenty-eight fail because no engine existed,
+
+01:00.240 --> 01:03.720
+then wrote the engine until all twenty-eight passed.
+
+01:03.600 --> 01:06.120
+Claude does not take that on trust.
+
+01:06.000 --> 01:10.200
+It reads the code and runs every scenario again itself.
+
+01:10.160 --> 01:12.520
+Twenty-eight out of twenty-eight.
+
+01:12.480 --> 01:15.400
+Passing is still not the same as accepted.
+
+01:15.360 --> 01:17.320
+Only the owner accepts.
+
+01:17.840 --> 01:20.680
+Now the same file drives this prototype.
+
+01:20.880 --> 01:22.760
+On the left, the pay station.
+
+01:22.960 --> 01:27.480
+In the middle, the scenario, written as given, when, then.
+
+01:27.840 --> 01:29.400
+Watch scenario two.
+
+01:29.680 --> 01:31.800
+A driver puts in one pound.
+
+01:32.000 --> 01:37.560
+Before anything is confirmed, the screen says thirty minutes, and forty pence will be kept.
+
+01:37.840 --> 01:40.760
+Confirm, and a thirty minute ticket prints.
+
+01:40.960 --> 01:42.280
+No change drops.
+
+01:42.720 --> 01:44.040
+Now a refusal.
+
+01:44.320 --> 01:46.520
+Fifty pence, then confirm.
+
+01:46.720 --> 01:50.560
+The machine prints nothing and asks for ten pence more.
+
+01:50.720 --> 01:51.800
+Now the limit.
+
+01:52.080 --> 01:56.440
+Four hours is four pounds eighty, and the next coin comes straight back.
+
+01:56.800 --> 01:57.720
+And a fault.
+
+01:57.920 --> 02:01.720
+A pound goes in, the printer jams, and the pound is returned.
+
+02:02.080 --> 02:06.600
+Every tick on screen is a check that Codex's tests also run.
+
+02:06.640 --> 02:09.400
+Here are all twenty-eight, back to back.
+
+02:15.340 --> 02:16.900
+That is the method.
+
+02:16.940 --> 02:19.060
+Agree the examples first.
+
+02:19.100 --> 02:21.740
+Include the cases that must fail.
+
+02:21.820 --> 02:26.940
+Let one model write them, a second challenge them, and a third build to them.
+
+02:27.020 --> 02:30.420
+Then run the same examples again to prove it.
+
+02:30.540 --> 02:32.980
+The voice you are hearing is ElevenLabs.
+
+02:32.940 --> 02:34.980
+The recording was made with Playwright.
+
+02:35.260 --> 02:41.700
+Claude, Codex and Grok each did their own part, and every number on screen comes from their receipts.
+
+02:42.060 --> 02:43.180
+MechOS.
+
+02:43.180 --> 02:44.340
+Agents draft.
+
+02:44.460 --> 02:45.860
+People decide.

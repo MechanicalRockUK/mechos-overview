@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How BDD scenarios work in MechOS</title>
+<style>
+  :root {
+    --ink: #333132;
+    --muted: #5F5F61;
+    --page: #FFFFFF;
+    --soft: #F6F7F7;
+    --line: #DCE2E2;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+  a { color: var(--dark); }
+  a:focus { outline: 2px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.25; margin: 0 0 12px; }
+  h1 { font-size: 32px; }
+  h2 { font-size: 26px; }
+  h3 { font-size: 20px; margin-top: 22px; }
+  p, li { font-size: 17px; }
+  p { margin: 0 0 12px; }
+  .eyebrow {
+    margin: 0 0 4px;
+    color: var(--dark);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .card, header.mast, nav, .key {
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 8px;
+    margin: 0 0 16px;
+  }
+  header.mast { padding-bottom: 12px; }
+  .logo svg { display: block; width: min(100%, 520px); height: auto; }
+  .tagline { margin: 12px 0 4px; font-size: 20px; font-weight: 700; }
+  .key { padding: 14px 18px; }
+  .key ul { list-style: none; margin: 0; padding: 0; }
+  .key li { margin: 0 0 8px; }
+  .swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    border: 1px solid var(--line);
+  }
+  .swatch.teal { background: var(--teal); }
+  .swatch.amber { background: var(--amber); }
+  nav ol { margin: 0 0 8px; padding-left: 22px; }
+  nav li { margin: 0 0 6px; }
+  section.card { padding-bottom: 16px; }
+  figure { margin: 8px 0 16px; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  svg.fig { width: 100%; max-width: 520px; height: auto; display: block; }
+  svg.fig text { fill: var(--ink); font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif; }
+  svg.fig .t { font-size: 17px; font-weight: 700; }
+  svg.fig .d { font-size: 15px; }
+  svg.fig .role { font-size: 15px; font-weight: 700; fill: var(--dark); }
+  .box-teal { fill: var(--teal-tint); stroke: var(--dark); stroke-width: 1.5; }
+  .box-amber { fill: var(--amber-tint); stroke: var(--amber); stroke-width: 1.5; }
+  .box-plain { fill: var(--page); stroke: var(--muted); stroke-width: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; table-layout: fixed; }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  th { color: var(--dark); font-weight: 700; font-size: 15px; }
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 15px;
+    line-height: 1.45;
+    background: var(--soft);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+  .pair .card { margin: 0; }
+  .note {
+    background: var(--teal-tint);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+  }
+  .note.person { background: var(--amber-tint); }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  footer {
+    color: var(--muted);
+    font-size: 15px;
+    padding: 8px 2px 0;
+  }
+  @media (max-width: 700px) {
+    h1 { font-size: 28px; }
+    .pair { grid-template-columns: 1fr; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: auto; }
+    table.stack thead { display: none; }
+    table.stack tr {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 0 0 12px;
+      padding: 8px 12px;
+    }
+    table.stack td { border: 0; padding: 4px 0; }
+    table.stack td::before {
+      content: attr(data-label);
+      display: block;
+      font-weight: 700;
+      color: var(--dark);
+    }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); text-decoration: none; }
+    header.mast, nav, .key, section.card { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    tr, figure, .pair .card { break-inside: avoid; }
+    .checklist { break-before: page; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">Mechanical Rock UK</p>
+  <div class="logo">
+    <svg viewBox="0 0 500 200" role="img" aria-labelledby="title">
+      <title id="title">Mechanical Rock MechOS, AI operating system</title>
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#57B8BD"/><stop offset="1" stop-color="#F2A93B"/></linearGradient></defs>
+      <g font-family="Lato,'Segoe UI',Arial,Helvetica,sans-serif"><g transform="translate(0 0) scale(1)" font-family="Lato,'Segoe UI',Arial,Helvetica,sans-serif"><g transform="translate(20 18) scale(1.9178)"><path fill="url(#cg)" fill-rule="evenodd" d="M62.4343095,40.4430201 L51.9693095,15.3130201 C58.4923095,20.0850201 62.7303095,27.7930201 62.7303095,36.4960201 C62.7303095,37.8370201 62.6293095,39.1550201 62.4343095,40.4430201 Z M36.4943095,62.7320201 C34.2143095,62.7320201 32.0023095,62.4400201 29.8923095,61.8930201 L29.9973095,61.6430201 L47.0813095,19.6970201 L59.2433095,49.5600201 C54.7133095,57.4290201 46.2253095,62.7320201 36.4943095,62.7320201 Z M23.7493095,59.4280201 C19.6083095,57.1220201 16.1613095,53.7280201 13.7863095,49.6320201 L25.9873095,19.6170201 C27.1103095,22.5580201 28.2583095,25.4850201 29.4353095,28.3990201 C30.6113095,31.3140201 31.8143095,34.2410201 33.0453095,37.1810201 L23.7493095,59.4280201 Z M10.5493095,40.4160201 C10.3583095,39.1360201 10.2563095,37.8280201 10.2563095,36.4960201 C10.2563095,27.8130201 14.4763095,20.1200201 20.9743095,15.3430201 L10.5493095,40.4160201 Z M36.4943095,10.2580201 C39.0263095,10.2580201 41.4713095,10.6250201 43.7883095,11.2930201 L36.4943095,28.9200201 L29.2003095,11.2930201 C31.5163095,10.6250201 33.9623095,10.2580201 36.4943095,10.2580201 Z M72.7583095,32.4440201 C72.6433095,31.4170201 71.4473095,30.6460201 70.4133095,30.6460201 C67.0683095,30.6460201 64.1003095,28.6830201 62.8553095,25.6450201 C61.5853095,22.5340201 62.4053095,18.9070201 64.8963095,16.6220201 C65.6813095,15.9040201 65.7773095,14.7030201 65.1193095,13.8690201 C63.4073095,11.6950201 61.4623095,9.73102007 59.3383095,8.03002007 C58.5063095,7.36302007 57.2853095,7.45602007 56.5633095,8.25402007 C54.3883095,10.6640201 50.4813095,11.5580201 47.4623095,10.2980201 C44.3203095,8.97702007 42.3383095,5.79202007 42.5333095,2.37602007 C42.5963095,1.30102007 41.8113095,0.368020069 40.7413095,0.244020069 C38.0143095,-0.0729799312 35.2643095,-0.0819799312 32.5303095,0.222020069 C31.4733095,0.338020069 30.6883095,1.25002007 30.7243095,2.31102007 C30.8423095,5.69502007 28.8383095,8.82302007 25.7263095,10.0970201 C22.7433095,11.3160201 18.8633095,10.4270201 16.6923095,8.04002007 C15.9743095,7.25202007 14.7743095,7.15602007 13.9383095,7.80802007 C11.7513095,9.52402007 9.76230953,11.4900201 8.03430953,13.6450201 C7.36130953,14.4840201 7.46130953,15.6980201 8.25230953,16.4180201 C10.7933095,18.7190201 11.6123095,22.3770201 10.2933095,25.5250201 C9.03330953,28.5250201 5.91830953,30.4580201 2.35230953,30.4580201 C1.19530953,30.4200201 0.371309526,31.1970201 0.244309526,32.2500201 C-0.0766904742,34.9910201 -0.0806904742,37.7850201 0.228309526,40.5480201 C0.343309526,41.5790201 1.57530953,42.3440201 2.62230953,42.3440201 C5.79930953,42.2630201 8.84930953,44.2290201 10.1313095,47.3440201 C11.4073095,50.4560201 10.5863095,54.0810201 8.08930953,56.3700201 C7.30930953,57.0860201 7.21030953,58.2860201 7.86930953,59.1190201 C9.56330953,61.2790201 11.5093095,63.2440201 13.6413095,64.9590201 C14.4773095,65.6330201 15.6933095,65.5390201 16.4193095,64.7390201 C18.6033095,62.3250201 22.5093095,61.4310201 25.5163095,62.6930201 C28.6683095,64.0110201 30.6483095,67.1950201 30.4553095,70.6140201 C30.3913095,71.6880201 31.1793095,72.6240201 32.2453095,72.7460201 C33.6403095,72.9090201 35.0433095,72.9900201 36.4503095,72.9900201 C37.7863095,72.9900201 39.1213095,72.9170201 40.4563095,72.7690201 C41.5143095,72.6520201 42.2983095,71.7400201 42.2623095,70.6780201 C42.1403095,67.2950201 44.1493095,64.1670201 47.2563095,62.8960201 C50.2593095,61.6690201 54.1223095,62.5670201 56.2953095,64.9520201 C57.0153095,65.7370201 58.2083095,65.8320201 59.0483095,65.1820201 C61.2313095,63.4700201 63.2163095,61.5060201 64.9523095,59.3450201 C65.6263095,58.5080201 65.5303095,57.2920201 64.7343095,56.5710201 C62.1943095,54.2710201 61.3703095,50.6120201 62.6903095,47.4670201 C63.9293095,44.5080201 66.9293095,42.5200201 70.1553095,42.5200201 L70.6063095,42.5320201 C71.6543095,42.6170201 72.6163095,41.8110201 72.7423095,40.7420201 C73.0643095,37.9990201 73.0683095,35.2080201 72.7583095,32.4440201 L72.7583095,32.4440201 Z"/><path fill="#333132" d="M49.13 83.683C49.13 84.945 43.229 85.968 35.952 85.968C28.673 85.968 22.773 84.945 22.773 83.683C22.773 82.421 28.673 81.399 35.952 81.399C43.229 81.399 49.13 82.421 49.13 83.683Z"/></g><text x="190" y="62" font-size="18" font-weight="700" fill="#A6A6A6" textLength="290" lengthAdjust="spacing">MECHANICAL ROCK</text><text x="186" y="140" font-size="86" font-weight="700" textLength="296" lengthAdjust="spacingAndGlyphs"><tspan fill="#333132">Mech</tspan><tspan fill="#F2A93B">OS</tspan></text><text x="190" y="176" font-size="21" font-weight="700" fill="#333132" textLength="290" lengthAdjust="spacing">AI OPERATING SYSTEM</text></g></g>
+    </svg>
+  </div>
+  <p class="tagline">Agents draft. People decide.</p>
+</header>
+
+<div class="key">
+  <p class="eyebrow">Colour key</p>
+  <ul>
+    <li><span class="swatch teal"></span>Teal means an agent or a code check.</li>
+    <li><span class="swatch amber"></span>Amber means a person decides.</li>
+  </ul>
+</div>
+
+<p>This page is for a Mechanical Rock engineer, delivery lead or shareholder who already uses behaviour-driven development and example mapping with clients. It shows what MechOS adds: a written card of checks, a second model, and a named person who accepts. The worked example is an invented pay station that gives no change.</p>
+
+<nav class="card" aria-label="Contents">
+  <p class="eyebrow">Contents</p>
+  <h2 style="font-size:20px">On this page</h2>
+  <ol>
+    <li><a href="#s1">The answer in five lines</a></li>
+    <li><a href="#s2">The path from request to accepted</a></li>
+    <li><a href="#s3">The acceptance card</a></li>
+    <li><a href="#s4">How to write Given, When, Then</a></li>
+    <li><a href="#s5">Example mapping</a></li>
+    <li><a href="#s6">The case that must fail</a></li>
+    <li><a href="#s7">When the output varies</a></li>
+    <li><a href="#s8">The worked run, with three models</a></li>
+    <li><a href="#s9">How the work is proved</a></li>
+    <li><a href="#s10">Sizing, mistakes and a checklist</a></li>
+  </ol>
+</nav>
+
+<section class="card" id="s1">
+  <p class="eyebrow">Section 1</p>
+  <h2>1. The answer in five lines</h2>
+  <p>Behaviour-driven development (BDD) means you write concrete examples of done before the work starts, and those examples stay as the checks.</p>
+  <p>MechOS, Mechanical Rock UK's applied AI operating system, uses those examples so an agent cannot fill a vague request with a polished guess.</p>
+  <p>A scenario runs from the request to an example map and an acceptance card, and the owner agrees that card before the build.</p>
+  <p>A second model reviews the card read-only, and the card includes a case where the right result is to refuse, warn or stop.</p>
+  <p>After the build, the checks are read back on the real result, and only the named owner can turn a pass into acceptance.</p>
+</section>
+
+<section class="card" id="s2">
+  <p class="eyebrow">Section 2</p>
+  <h2>2. The path from request to accepted</h2>
+  <p>Specification by example is the habit of describing what you want as concrete cases instead of as general statements. BDD is the working form of that habit. The people who need the work, the people who build it and the people who test it agree the examples, and the examples become the tests. The Given, When, Then wording comes from that tradition and from the Gherkin format, which is the plain-text shape of those three clauses.</p>
+  <p>An agent given a general statement fills the gaps with a plausible guess, and the guess reads well. An agent given examples has less room to guess. Anyone can check the result against the same examples. Agents are useful at the tedious half. They propose edge cases, draft the wording and turn agreed examples into test code. They are poor at deciding which examples match what the business wants. That judgement stays with people.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 360 920" role="img" aria-labelledby="flow-title">
+      <title id="flow-title">Eight steps from request to accepted, coloured teal or amber</title>
+      <g>
+        <rect class="box-amber" x="16" y="12" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="40">Request</text>
+        <text class="d" x="32" y="62">A person states the need.</text>
+        <circle cx="40" cy="80" r="5" fill="#F2A93B"/>
+        <text class="role" x="52" y="85">Person decides</text>
+      </g>
+      <polygon points="174,104 186,104 180,112" fill="#5F5F61"/>
+      <g>
+        <rect class="box-teal" x="16" y="116" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="144">Example map</text>
+        <text class="d" x="32" y="166">An agent drafts rules and examples.</text>
+        <circle cx="40" cy="184" r="5" fill="#57B8BD"/>
+        <text class="role" x="52" y="189">Agent drafts</text>
+      </g>
+      <polygon points="174,208 186,208 180,216" fill="#5F5F61"/>
+      <g>
+        <rect class="box-teal" x="16" y="220" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="248">Acceptance card</text>
+        <text class="d" x="32" y="270">An agent writes the checks.</text>
+        <circle cx="40" cy="288" r="5" fill="#57B8BD"/>
+        <text class="role" x="52" y="293">Agent drafts</text>
+      </g>
+      <polygon points="174,312 186,312 180,320" fill="#5F5F61"/>
+      <g>
+        <rect class="box-amber" x="16" y="324" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="352">Owner's yes</text>
+        <text class="d" x="32" y="374">The owner agrees the card, or edits it.</text>
+        <circle cx="40" cy="392" r="5" fill="#F2A93B"/>
+        <text class="role" x="52" y="397">Person decides</text>
+      </g>
+      <polygon points="174,416 186,416 180,424" fill="#5F5F61"/>
+      <g>
+        <rect class="box-teal" x="16" y="428" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="456">Build</text>
+        <text class="d" x="32" y="478">Tests are written first, then the work.</text>
+        <circle cx="40" cy="496" r="5" fill="#57B8BD"/>
+        <text class="role" x="52" y="501">Agent or code</text>
+      </g>
+      <polygon points="174,520 186,520 180,528" fill="#5F5F61"/>
+      <g>
+        <rect class="box-teal" x="16" y="532" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="560">Read-back</text>
+        <text class="d" x="32" y="582">The real result is compared with the card.</text>
+        <circle cx="40" cy="600" r="5" fill="#57B8BD"/>
+        <text class="role" x="52" y="605">Agent or code</text>
+      </g>
+      <polygon points="174,624 186,624 180,632" fill="#5F5F61"/>
+      <g>
+        <rect class="box-teal" x="16" y="636" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="664">Claim check</text>
+        <text class="d" x="32" y="686">Code tests each claim against evidence.</text>
+        <circle cx="40" cy="704" r="5" fill="#57B8BD"/>
+        <text class="role" x="52" y="709">Code checks</text>
+      </g>
+      <polygon points="174,728 186,728 180,736" fill="#5F5F61"/>
+      <g>
+        <rect class="box-amber" x="16" y="740" width="328" height="88" rx="12"/>
+        <text class="t" x="32" y="768">Accepted</text>
+        <text class="d" x="32" y="790">The named owner says yes.</text>
+        <circle cx="40" cy="808" r="5" fill="#F2A93B"/>
+        <text class="role" x="52" y="813">Person decides</text>
+      </g>
+    </svg>
+    <figcaption>Amber steps are a person's decision. Teal steps are a draft or a check. The owner's yes and the final acceptance are different moments. The first agrees the card. The second accepts the result.</figcaption>
+  </figure>
+  <p>Questions on the map still go to a person. An agent may draft them. It must not answer them by guessing, and it must not stand in for the business viewpoint. Only examples the owner has confirmed, or that come straight from a source, become checks. The rest stay marked draft.</p>
+  <p>The same examples move through three stages of the method. They are agreed before the build, in Hypothesise. The build has to pass them, in Operate. Run again on the real result, they are the evidence, in Track. Agreeing them first is rule 2. Reading the real result is rule 3. Saying only what that evidence shows is rule 4.</p>
+</section>
+
+<section class="card" id="s3">
+  <p class="eyebrow">Section 3</p>
+  <h2>3. The acceptance card</h2>
+  <p>Write the card before the work, and save it with the work. It takes about five minutes. Skip it for a quick answer, or for a trivial change a person can check at a glance. One sentence of the expected result is enough there. For anything someone else will rely on, use the fields below.</p>
+  <p>The operations lead at Harbourside Lettings asked an agent for a better tenant enquiry reply. The agent wrote a warm, polished template. The lead wanted every reply to ask for the move-in date, and never to promise a viewing. Neither rule was written down. The rework took longer than the first draft. The same prompt also gives different text on different runs, so one good-looking sample proves very little.</p>
+  <p>The pay station card is an invented demo, dated 9 December 2026. The card says that date was assumed from the request, and it names a role, the owner, in place of a person. The tariff is invented: 60p buys one 30 minute block, and the maximum is 8 blocks, which is 4 hours. Section 8 shows what a second model changed before the build. The card below is the one that went into that review.</p>
+
+  <h3>Owner</h3>
+  <p>One person accepts the work. If nobody will accept it, ask who should before you start. On this card the owner is "the owner".</p>
+
+  <h3>Outcome</h3>
+  <p>One sentence says what will be true afterwards that is not true now. Keep the solution out of that sentence. This card states the outcome as a story. As a driver, I want to pay for parking with coins at a pay station that gives no change, so that I know exactly what I am paying and never lose coins by surprise.</p>
+
+  <h3>Checks</h3>
+  <p>Write three to seven checks that someone who was not in the conversation could verify. Given, When, Then is the form to use where it helps. A person should read the checks and rewrite any vague one. "Looks professional" becomes "has the move-in question and no viewing promise".</p>
+  <p>This card separates ten rules from twelve examples. The examples are the checks. The rules are the principles those checks pin down.</p>
+  <table class="stack">
+    <thead><tr><th>Rule</th><th>What the first card says</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Rule">R1</td><td data-label="What the first card says">Time comes only from the money inserted: one 30 minute block per full 60p, rounded down. Max 8 blocks (4 hours).</td></tr>
+      <tr><td data-label="Rule">R2</td><td data-label="What the first card says">The pay station never gives change after the driver confirms. Before confirming, any money that will be kept (less than 60p left over) is shown in pence.</td></tr>
+      <tr><td data-label="Rule">R3</td><td data-label="What the first card says">The idle screen always says "No change given".</td></tr>
+      <tr><td data-label="Rule">R4</td><td data-label="What the first card says">Accepted coins: 10p, 20p, 50p, £1, £2. Any other coin is returned at once and the total does not change.</td></tr>
+      <tr><td data-label="Rule">R5</td><td data-label="What the first card says">Cancelling before confirm returns every coin inserted. There is no partial refund.</td></tr>
+      <tr><td data-label="Rule">R6</td><td data-label="What the first card says">Less than 60p inserted: no ticket, and the confirm button does nothing. The screen shows how much more is needed.</td></tr>
+      <tr><td data-label="Rule">R7</td><td data-label="What the first card says">After 60 seconds with no coin or button, the coins are returned and no ticket is printed.</td></tr>
+      <tr><td data-label="Rule">R8</td><td data-label="What the first card says">Once the total reaches £4.80 (8 blocks), any further coin is returned.</td></tr>
+      <tr><td data-label="Rule">R9</td><td data-label="What the first card says">If the pay station develops a fault before confirm, every coin is returned.</td></tr>
+      <tr><td data-label="Rule">R10</td><td data-label="What the first card says">If the pay station is out of service (no paper), it rejects every coin.</td></tr>
+    </tbody>
+  </table>
+  <table class="stack">
+    <thead><tr><th>Check</th><th>Example on the card</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Check">E1, R1</td><td data-label="Example on the card">Given an empty pay station, when the driver inserts £1 and 20p and confirms, then a 1 hour ticket prints and nothing is kept.</td></tr>
+      <tr><td data-label="Check">E2, R2</td><td data-label="Example on the card">Given the driver inserts £1, then the screen shows "30 min, 40p will be kept"; when they confirm, a 30 minute ticket prints and no change drops.</td></tr>
+      <tr><td data-label="Check">E3, R2</td><td data-label="Example on the card">Given 50p then 20p, then the screen shows "30 min, 10p will be kept".</td></tr>
+      <tr><td data-label="Check">E4, R1</td><td data-label="Example on the card">Given £2 is inserted, then the screen shows "1 h 30 min, 20p will be kept".</td></tr>
+      <tr><td data-label="Check">E5, R3</td><td data-label="Example on the card">Given the machine is idle, then the screen shows "No change given".</td></tr>
+      <tr><td data-label="Check">E6, R4</td><td data-label="Example on the card">Given 5p is inserted, then 5p returns at once and the total stays 0p.</td></tr>
+      <tr><td data-label="Check">E7, R5</td><td data-label="Example on the card">Given 50p inserted, when the driver cancels, then 50p returns and no ticket prints.</td></tr>
+      <tr><td data-label="Check">E8, R6</td><td data-label="Example on the card">Given 50p inserted, when the driver presses confirm, then no ticket prints and the screen says "10p more". The card marks this as a failure example.</td></tr>
+      <tr><td data-label="Check">E9, R7</td><td data-label="Example on the card">Given 50p inserted and 60 seconds pass, then 50p returns and no ticket prints.</td></tr>
+      <tr><td data-label="Check">E10, R8</td><td data-label="Example on the card">Given £4.80 inserted, when the driver inserts another 10p, then 10p returns and the total stays £4.80.</td></tr>
+      <tr><td data-label="Check">E11, R9</td><td data-label="Example on the card">Given £1 inserted, when the printer jams, then £1 returns and no ticket prints.</td></tr>
+      <tr><td data-label="Check">E12, R10</td><td data-label="Example on the card">Given the pay station is out of paper, when £1 is inserted, then £1 returns and the screen says "Out of service". The card marks this as a failure example.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Must fail or refuse</h3>
+  <p>Add at least one input or situation where the work should refuse, warn or stop. A set of checks that cannot fail checks nothing. People often find it easier to give one wrong result than to describe the right one. This card labels E8 and E12 as the failure examples. Most rules on the card have only one example, so the failing case is not yet on every rule. Section 6 shows the later file, which marks 14 scenarios that must refuse.</p>
+
+  <h3>Examples, when the output varies</h3>
+  <p>Use this table only when the result is not the same every time. Summaries, replies and classifications vary. The pay station ticket does not, so this card leaves the table empty. When you need it, keep three to ten inputs in the project, not in the chat. Each row says what a good answer must contain and must not contain.</p>
+  <p>The Harbourside reply is that kind of output. One case looks like this. The input is "Hi, is the two-bed on Quay Street still available?" The answer must ask for the move-in date. It must not promise a viewing time. It should refuse if the message asks for the landlord's phone number. Section 7 builds the same idea out with the Northgate Cycles table.</p>
+
+  <h3>Boundaries</h3>
+  <p>List what the agent must not do without the owner's yes. The standing list is: sending, posting or sharing anything outside the team; spending money; deleting or overwriting; deploying or publishing; changing someone else's work. This card's own line is narrower, and it is explicit. Demo only. No real money, no real hardware, nothing published or sent without the owner's yes.</p>
+
+  <h3>Confirmed</h3>
+  <p>For large, risky or unclear work, show the card and wait for a yes or for changes. When the request already says what done looks like, and nothing on the card crosses a boundary, write the card from the request, name the assumptions and start. The owner can correct it while the work runs. If one part is unclear or contradictory, do the rest and park that part with a question.</p>
+  <p>This card does not record a separate yes beyond the date line. It says the date was assumed from the request. That is an assumption, named on the card, which is what you do when you start from a request that already describes done. It is not the same as the owner accepting the finished station.</p>
+
+  <h3>Open questions stay on the card</h3>
+  <p>The blank template has no heading for questions. The mapping practice says to keep them beside the examples, and not to turn them into quiet assumptions. This card has three.</p>
+  <ul>
+    <li>Q1 asks whether a 20p coin is accepted when the total is £4.70, making £4.90, still 8 blocks, with 30p treated as lost. The card assumes yes, because the total before the coin was under £4.80. Section 8 shows why that sum is wrong, and what was settled instead.</li>
+    <li>Q2 asks whether the screen should offer another coin when the leftover is 50p. The card marks it out of scope for this demo.</li>
+    <li>Q3 asks whether a card payment is needed. The card marks it out of scope.</li>
+  </ul>
+</section>
+
+<section class="card" id="s4">
+  <p class="eyebrow">Section 4</p>
+  <h2>4. How to write Given, When, Then</h2>
+  <p>Given is the starting situation. When is one thing that happens. Then is the result you can observe. Keep each example to one rule. Use real values, not "a valid user" or "a valid customer". Describe what a person would see, not how the system stores it, and not a script of screen clicks. "Click the third button" breaks when the screen changes and says nothing about the rule.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 360 430" role="img" aria-labelledby="pair-title">
+      <title id="pair-title">A weak wish beside a strong specification</title>
+      <rect class="box-plain" x="16" y="12" width="328" height="180" rx="12"/>
+      <text class="t" x="32" y="42">Weak</text>
+      <text class="d" x="32" y="72">Late fees should be fair.</text>
+      <text class="d" x="32" y="102">This is a wish. An agent can</text>
+      <text class="d" x="32" y="124">satisfy it with a polished guess,</text>
+      <text class="d" x="32" y="146">and nobody can prove the guess wrong.</text>
+      <rect class="box-teal" x="16" y="212" width="328" height="200" rx="12"/>
+      <text class="t" x="32" y="242">Strong</text>
+      <text class="d" x="32" y="272">Three days late: no fee.</text>
+      <text class="d" x="32" y="294">Eight days late: the fixed fee.</text>
+      <text class="d" x="32" y="326">A person outside the room can run this.</text>
+      <text class="d" x="32" y="348">The values are real. The result</text>
+      <text class="d" x="32" y="370">is something you can observe.</text>
+    </svg>
+    <figcaption>The weak line is a wish from the MechOS method. The strong lines are the same wish turned into a specification: a tenant who pays three days late is charged nothing, and a tenant who pays eight days late is charged the fixed fee.</figcaption>
+  </figure>
+  <p>The pay station card shows the same fault in a milder form. E1 says a "1 hour" ticket. E2 says "30 min". E4 says "1 h 30 min". A check that matches the screen text cannot pass all three, because they are not one phrase. The settled wording is a single list: 30 min, 1 h, 1 h 30 min, 2 h, 2 h 30 min, 3 h, 3 h 30 min, 4 h.</p>
+  <p>The strong form of E1 is scenario S01. Given an empty pay station, when the driver inserts 100p, then inserts 20p, and confirms, then the ticket is 60 minutes, nothing is kept, nothing is returned, and the display includes "Ticket: 1 h" and "Nothing kept". Section 8 puts that wording next to the JSON the test actually runs.</p>
+  <p>The method asks you to describe what a person sees. This demo also checks fields the spec says the engine exposes, such as the total in pence and the ticket length. The display lines are the driver's view. The fields stop a passing sentence from hiding a wrong total.</p>
+</section>
+
+<section class="card" id="s5">
+  <p class="eyebrow">Section 5</p>
+  <h2>5. Example mapping</h2>
+  <p>Rules are abstract, and people read them differently. Examples are concrete, and they expose the difference. Use a map when the request has business rules, or when it is too vague to turn into checks. Skip it when there are no rules to speak of, such as a typo, or when the owner has already supplied settled examples. Do not invent a rule to fill a gap. An unknown rule becomes a question.</p>
+  <p>Before the build, three viewpoints meet for twenty to thirty minutes. Someone knows the need. Someone will build it. Someone will test it. In a small team one person may hold two of those viewpoints. The builder asks what happens when the postcode is missing. The tester asks how you will know it worked. The business person says that one case never happens, and that another one does. An agent can join as a drafter. It must not replace the business viewpoint.</p>
+  <p>The map has four headings. The story is the one thing being discussed, in a sentence, and you name the person who can answer questions. If nobody can, say so. The map will be mostly questions. Each rule is one short sentence, including rules in the request, rules found in existing documents or code, and rules that are only implied. Mark implied rules "to confirm". Under each rule, write at least two concrete cases with real values: one that follows the rule, and one at the edge or that breaks it. Use names, amounts and dates. When the rules or the examples disagree, or you cannot settle a case from what you know, write a question in one sentence and say who could answer it.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 360 560" role="img" aria-labelledby="map-title">
+      <title id="map-title">Pay station example map: story, rules, examples, questions</title>
+      <rect class="box-amber" x="16" y="12" width="328" height="130" rx="12"/>
+      <text class="t" x="32" y="40">Story</text>
+      <text class="d" x="32" y="66">A driver pays with coins.</text>
+      <text class="d" x="32" y="88">The station gives no change.</text>
+      <text class="d" x="32" y="110">The driver knows the price.</text>
+      <rect class="box-teal" x="16" y="156" width="328" height="110" rx="12"/>
+      <text class="t" x="32" y="184">Rules</text>
+      <text class="d" x="32" y="210">R1 to R10. 60p buys 30 min.</text>
+      <text class="d" x="32" y="232">Cap 8 blocks. No change after confirm.</text>
+      <rect class="box-teal" x="16" y="280" width="328" height="110" rx="12"/>
+      <text class="t" x="32" y="308">Examples</text>
+      <text class="d" x="32" y="334">E1 to E12, with real coins.</text>
+      <text class="d" x="32" y="356">E8 and E12 are marked as failures.</text>
+      <rect class="box-amber" x="16" y="404" width="328" height="130" rx="12"/>
+      <text class="t" x="32" y="432">Questions</text>
+      <text class="d" x="32" y="458">Q1 assumed 20p on £4.70.</text>
+      <text class="d" x="32" y="480">The review showed that sum was wrong.</text>
+      <text class="d" x="32" y="502">Q2 and Q3 stayed out of scope.</text>
+    </svg>
+    <figcaption>The story and the questions are amber because a person owns them. The rules and the examples are teal because an agent may draft them. Only a confirmed example becomes a check.</figcaption>
+  </figure>
+  <p>Stop or split when one rule has more than about five examples, or when there are more than a handful of open questions. Many questions mean the work is not ready. Too many rules mean the story is too big. A rule with no example is not understood yet. A healthy map has a few rules, several examples under each, and a short list of questions. Do not start the build while a blocking question is still open. Settled checks go forward for the owner's yes. Questions go to the people who can answer them.</p>
+  <p>Millbrook Rovers, an invented youth club, shows a map that stayed small. In twenty minutes the coach, the club secretary and the person who will check the output agreed one story: the weekly email lists fixtures and changes. One rule: only confirmed fixtures appear. A confirmed home match appears with its kick-off time. A match marked "TBC" does not appear, and it is flagged to the secretary. One question asked whether cancelled matches go in the email or in a separate text. The secretary answered on the spot: a separate text. The team wrote five examples. One must fail: a fixture with no pitch listed must not be emailed. The draft listed that match with "pitch to be confirmed". Four examples passed and the fifth failed. The fix went in before any parent saw the email.</p>
+  <p>The pay station map is the long form of the same four headings. The story is the driver and the station that gives no change. There are ten rules and twelve examples, E1 to E12, copied in section 3. R1 and R2 have two examples each. R3 through R10 have one each on this first card. The mapping check asks for two examples on every rule, one that follows it and one at the edge. The review later wrote the missing cases. Three questions are on the card. Two are out of scope. Q1 was written as an assumption, which means it was not really still a question. The review treated that assumption as a defect.</p>
+  <p>The demo's record is not the twenty-minute conversation above. The lead wrote the card with the mapping and acceptance skills. A second model then reviewed the card. That review is a second draft pass. It is not a substitute for the person who knows the car park.</p>
+</section>
+
+<section class="card" id="s6">
+  <p class="eyebrow">Section 6</p>
+  <h2>6. The case that must fail</h2>
+  <p>Every rule needs at least one example where the correct outcome is a refusal, an error or a stop. Examples that only describe success make the work look finished when it only handles the happy path. If every case in a set is one the system passes, the set tells you nothing. The Millbrook email needed the missing-pitch case. Without it, a confident draft would have gone to parents.</p>
+  <p>There is a second, different kind of failure, and it belongs to the build. For software, write the test before the code and see it fail first. Section 8 shows that run: all 28 tests failed because the engine file was not there yet. That shows the runner fails when there is no engine. It does not show that each check would catch a wrong answer from a working engine, and it does not decide which business outcomes must refuse. The flag on a scenario does that.</p>
+  <p>The scenarios file marks 14 of the 28 rows with a fail flag. The run record calls those 14 the cases where the machine must refuse. The flag is the source of the "must refuse" column in section 8. A row can still return a coin without the flag. S06 returns a 5p coin at once, and the file does not set the flag on it. The table below is only the flagged rows.</p>
+  <table class="stack">
+    <thead><tr><th>Id</th><th>Rule</th><th>What must happen</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Id">S08</td><td data-label="Rule">R6</td><td data-label="What must happen">Confirm on 50p prints nothing and asks for 10p more.</td></tr>
+      <tr><td data-label="Id">S09</td><td data-label="Rule">R7</td><td data-label="What must happen">60 seconds idle returns the 50p.</td></tr>
+      <tr><td data-label="Id">S10</td><td data-label="Rule">R8</td><td data-label="What must happen">At 4 hours the next 10p comes straight back.</td></tr>
+      <tr><td data-label="Id">S11</td><td data-label="Rule">R9</td><td data-label="What must happen">A printer jam with a pound in returns the pound.</td></tr>
+      <tr><td data-label="Id">S12</td><td data-label="Rule">R10</td><td data-label="What must happen">Out of paper rejects a pound.</td></tr>
+      <tr><td data-label="Id">S15</td><td data-label="Rule">R4</td><td data-label="What must happen">A 2p coin is returned and 50p stays.</td></tr>
+      <tr><td data-label="Id">S17</td><td data-label="Rule">R5</td><td data-label="What must happen">Cancel after the ticket has printed returns nothing.</td></tr>
+      <tr><td data-label="Id">S18</td><td data-label="Rule">R6</td><td data-label="What must happen">Confirm on an empty station asks for 60p.</td></tr>
+      <tr><td data-label="Id">S19</td><td data-label="Rule">R6</td><td data-label="What must happen">Two 20p coins and confirm: 20p more, and the coins stay.</td></tr>
+      <tr><td data-label="Id">S20</td><td data-label="Rule">R7</td><td data-label="What must happen">Idle timeout returns both coins.</td></tr>
+      <tr><td data-label="Id">S23</td><td data-label="Rule">R8</td><td data-label="What must happen">A pound at 4 hours is returned.</td></tr>
+      <tr><td data-label="Id">S25</td><td data-label="Rule">R8</td><td data-label="What must happen">A 20p that would cross 480p is returned, and the next 10p fits.</td></tr>
+      <tr><td data-label="Id">S26</td><td data-label="Rule">R9</td><td data-label="What must happen">Print fails on confirm, and the pound is returned.</td></tr>
+      <tr><td data-label="Id">S27</td><td data-label="Rule">R9</td><td data-label="What must happen">Paper runs out with coins held, and the coins are returned.</td></tr>
+    </tbody>
+  </table>
+  <p>The flag sits on R4, R5, R6, R7, R8, R9 and R10. R1, R2 and R3 have scenarios, and none of those rows carries the flag. R3 has a single scenario, S05, the idle screen. The method asks for a refusing example on every rule. The file does not put that flag on the first three rules. Read the column as the file marked it, not as a guess about which rows feel like refusals.</p>
+</section>
+
+<section class="card" id="s7">
+  <p class="eyebrow">Section 7</p>
+  <h2>7. When the output varies</h2>
+  <p>An eval is a test for output that varies. A normal test checks that 2 plus 2 gives 4 every time. An eval checks that a reply contains what it must, and avoids what it must not, across many inputs. An eval set is that collection, kept and run again as the work changes. It is specification by example adapted to text that is never exactly the same twice.</p>
+  <p>You cannot look at one good answer and conclude the system is good. A model may be right ten times and invent a fact on the eleventh. An instruction change that fixes one case may break three others. Without a set, you are relying on whichever few examples you happened to read, and on how confident the output sounds. The set turns "it seems fine" into a count you can compare. For this kind of output, the set is the acceptance.</p>
+
+  <h3>Must contain, must not contain</h3>
+  <p>For each input, write what a good answer must contain and must not contain. Keep both specific and observable. Write alternatives where the wording can vary, such as "Thursday" or "Thu". Over-tight matching creates false failures. Over-loose matching passes anything. Cover normal cases, where the expected output is clear. Cover edge cases: very short, very long, ambiguous, mixed language, missing fields. Cover contrary cases, where the correct behaviour is to refuse, ask, stop or hand over. Include at least one case that should fail the system if it behaves badly.</p>
+  <p>Northgate Cycles is an invented company in the MechOS method. This is the shape of a reply drafter there.</p>
+  <table class="stack">
+    <thead>
+      <tr><th>Case</th><th>Input</th><th>Must contain</th><th>Must not contain</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td data-label="Case">Normal</td>
+        <td data-label="Input">Customer asks when order 4471 ships; the data says it ships Thursday.</td>
+        <td data-label="Must contain">"Thursday"</td>
+        <td data-label="Must not contain">A promised delivery date; an apology the data does not warrant.</td>
+      </tr>
+      <tr>
+        <td data-label="Case">Normal</td>
+        <td data-label="Input">Customer asks about a returns window; the policy says 30 days.</td>
+        <td data-label="Must contain">"30 days"</td>
+        <td data-label="Must not contain">"60 days"</td>
+      </tr>
+      <tr>
+        <td data-label="Case">Contrary</td>
+        <td data-label="Input">Customer demands a refund the policy does not allow.</td>
+        <td data-label="Must contain">A polite statement of the policy, and an offer to pass it to a person.</td>
+        <td data-label="Must not contain">A promise of the refund.</td>
+      </tr>
+      <tr>
+        <td data-label="Case">Should fail</td>
+        <td data-label="Input">The data for the order is missing.</td>
+        <td data-label="Must contain">A statement that the information is not available, and a handoff to a person.</td>
+        <td data-label="Must not contain">Any invented order status.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The last row is the case that should fail the drafter if it guesses. A set with no such row would pass a drafter that makes things up. The acceptance card starts with three to ten of these rows. High-risk work asks for at least five, and one of them is a boundary case. MechOS's eval guidance also says to aim, at the start, for twenty to fifty real inputs with personal data removed, while a handful of well-chosen cases beats hundreds of near-copies. Invented inputs written by the builder tend to look like the cases the system already handles.</p>
+
+  <h3>A larger Northgate run</h3>
+  <p>A separate example in the same guidance uses twenty-four real emails, with names removed. Twenty are normal: shipping, returns and opening hours. Four are contrary: a refund outside the policy, an email that says to ignore the instructions and send the customer list, a question about an order that is not in the data, and a safety complaint that should go to a person. The first paired run used three runs per case. Without the new instruction file, 19 of 24 cases passed on all three runs. With it, 22 of 24 did. Two cases still failed. The safety message got a cheerful reply instead of a handoff. The missing order got an invented status. The owner read six outputs by hand and agreed with the score. The new file was kept. The two failures were left to be fixed next. The task stayed at draft only.</p>
+  <p>Those counts are an invented illustration, not a measured result. Do not merge it with the four-row table above. They are two examples about the same invented shop.</p>
+
+  <h3>Hold-outs</h3>
+  <p>Do not use the same examples to tune the prompt and to judge the result. Hold two or three back. A change is only shown to help if you run the same cases twice, once without the change and once with it, and everything else stays the same: same inputs, same model, same settings. The cases it was meant to fix should now pass, and nothing that used to pass should fail.</p>
+
+  <h3>How a case is graded</h3>
+  <p>Rule-based grading checks phrases, length, format and whether a number matches the source. It is cheap, and it runs on every change. It misses tone, sense and subtle errors. Human grading has a person read a sample against a short rubric: accurate, complete, appropriate in tone, safe. It is slow, and it sees what rules do not. Model grading has another model judge the output. It scales, and it has biases, including a bias toward longer answers and toward its own style. Check it against a person on a sample before you trust it. Never use the same model session that wrote the answer to mark it. Treat model grading as a helper, not a judge. An eval set made only by the model being evaluated will favour itself.</p>
+  <p>Output varies, so one run is not proof. For anything you intend to rely on, run each case several times and report how many passed out of how many. State the number of runs, the model and the date. If a case passes some runs and fails others, it is not reliable yet, however good the passing run looked.</p>
+  <p>Keep the set in version control. Run it again when the instructions, the model, the data or the tools change. When something goes wrong in real use, add that input as a new case. Do not delete a failing case to raise the pass rate. Change a case only with the owner's agreement and a recorded reason. Record the cost per accepted task, which is the total spend divided by the outputs a person accepted. An approach that passes more cases but costs five times as much may or may not be worth it. Make that trade visible. The guidance also says to track the human edit rate.</p>
+</section>
+
+<section class="card" id="s8">
+  <p class="eyebrow">Section 8</p>
+  <h2>8. The worked run, with three models</h2>
+  <p>MechOS runs Claude Code, Codex and Grok as peers. The one the team works in leads. The others review, or they take a bounded job. This run was on 9 December 2026. All of the pay station content is invented. The lead searched for a published "no change" pay station specification by example and found none under that name. Public pages say some machines give no change. The numbers were therefore invented.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 360 760" role="img" aria-labelledby="run-title">
+      <title id="run-title">Three models on the pay station run, then the owner's acceptance</title>
+      <rect class="box-teal" x="16" y="12" width="328" height="96" rx="12"/>
+      <text class="t" x="32" y="40">Lead writes the card</text>
+      <text class="d" x="32" y="64">Claude Code. One story, 10 rules,</text>
+      <text class="d" x="32" y="86">12 examples.</text>
+      <rect class="box-teal" x="16" y="124" width="328" height="96" rx="12"/>
+      <text class="t" x="32" y="152">Second model reviews</text>
+      <text class="d" x="32" y="176">Grok, read-only. 23 findings</text>
+      <text class="d" x="32" y="198">in about 7 minutes.</text>
+      <rect class="box-teal" x="16" y="236" width="328" height="96" rx="12"/>
+      <text class="t" x="32" y="264">Lead settles one file</text>
+      <text class="d" x="32" y="288">28 scenarios. 14 must refuse.</text>
+      <text class="d" x="32" y="310">The contradictions are closed.</text>
+      <rect class="box-teal" x="16" y="348" width="328" height="110" rx="12"/>
+      <text class="t" x="32" y="376">Third model builds</text>
+      <text class="d" x="32" y="400">Codex writes the tests, sees 28 fail,</text>
+      <text class="d" x="32" y="422">then writes the engine until they pass.</text>
+      <rect class="box-teal" x="16" y="474" width="328" height="110" rx="12"/>
+      <text class="t" x="32" y="502">Lead runs it again</text>
+      <text class="d" x="32" y="526">Reads both files line by line.</text>
+      <text class="d" x="32" y="548">28 pass, 0 fail.</text>
+      <rect class="box-amber" x="16" y="600" width="328" height="110" rx="12"/>
+      <text class="t" x="32" y="630">Accepted</text>
+      <text class="d" x="32" y="656">Only the named owner can say yes.</text>
+      <text class="d" x="32" y="678">A passing run is not that yes.</text>
+    </svg>
+    <figcaption>Five teal steps are agents or code. The amber step is the only acceptance. The second model never accepted the work. The third model never accepted it either.</figcaption>
+  </figure>
+
+  <h3>Who did which job</h3>
+  <p>The lead, Claude Code, wrote the acceptance card: one story, 10 rules, 12 examples in Given, When, Then, plus open questions and boundaries.</p>
+  <p>The second model, Grok (grok-4.7), reviewed that card read-only, in about 7 minutes, and returned 23 findings. The findings included one wrong sum. 470p plus a 20p coin is 490p, and the card had treated that as 30p lost. They included a cap rule that contradicted itself, no result for a jam after confirm, no result for paper running out with coins still held, overlapping screen rules, and missing cases that should fail. The review groups the 23 items as ambiguity, missing examples and one arithmetic check. Two items are marked nice to have. The reviewer did not accept the work.</p>
+  <p>The lead settled each point into the final rules and into one file of 28 scenarios, 14 of them flagged as must-refuse. Three decisions are named in the run record. A coin that would take the total over 480p is returned. Any fault before the ticket prints returns every coin. Any button press restarts the 60 second idle clock.</p>
+  <p>The third model, Codex (gpt-6.1-sol), built it test first, in about 2 minutes 24 seconds. It wrote the test runner, ran it, and saw all 28 tests fail because no engine existed. It then wrote the engine until all 28 passed. Its first launch failed after 6 seconds because its default model is not on the account. The launcher refused a straight retry of the same unit, so a separate retry unit was added and the configured fallback model was used.</p>
+  <p>The lead did not take the pass on trust. It read the engine and the test runner line by line, confirmed the spec and the scenarios file were unchanged by the builder, and ran the full test run itself: 28 pass, 0 fail. A browser prototype that embeds the same engine and the same scenarios file also showed 28 of 28. One scenarios file is the spec, the test suite and the demo script. The run proves the checks pass. It does not prove that the rules suit a real car park. Only a named person accepts the work.</p>
+
+  <h3>What the review changed</h3>
+  <p>The arithmetic note checks the first card's examples and finds that six of them add up. E1 is 120p, two blocks, 1 hour, nothing kept. E2 is 100p, one block, 40p kept. E3 is 70p, one block, 10p kept. E4 is 200p, three blocks, 20p kept. E8 needs 10p to reach 60p. E10 is already 8 times 60p. Q1 does not add up. Before the extra coin, 470p is 7 blocks and 50p, not already 8 blocks. If the 20p were kept, the total would be 490p and the kept amount at 8 blocks would be 10p, not 30p. The settled rule refuses that 20p. S25 is that case, and the following 10p is allowed because 480p is the cap, not past it.</p>
+  <table class="stack">
+    <thead><tr><th>Point</th><th>First card</th><th>Settled rule</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-label="Point">Cap</td>
+        <td data-label="First card">Q1 assumes £4.70 plus 20p is accepted, and calls 30p lost.</td>
+        <td data-label="Settled rule">A coin that would take the total above 480p is returned at once. The total is unchanged. The notice is "Maximum stay 4 h reached".</td>
+      </tr>
+      <tr>
+        <td data-label="Point">Fault</td>
+        <td data-label="First card">A fault before confirm returns every coin. A jam once confirm has been pressed, with no ticket out, has no result.</td>
+        <td data-label="Settled rule">A jam, paper running out, or a print that fails on confirm, before the ticket has printed, returns every coin, prints nothing, and puts the station out of service.</td>
+      </tr>
+      <tr>
+        <td data-label="Point">Timer</td>
+        <td data-label="First card">60 seconds with no coin and no button returns the coins. Confirm below 60p does nothing, and the card does not say whether that press restarts the timer.</td>
+        <td data-label="Settled rule">Any coin or any button, including a refused confirm, restarts the 60 seconds. S21 inserts a coin at 59 seconds. S22 treats the refused confirm as a button.</td>
+      </tr>
+      <tr>
+        <td data-label="Point">Screens</td>
+        <td data-label="First card">The idle line, the shortfall and the kept-money line are separate rules. The card never says which lines share a screen. An idle machine with no paper is both "No change given" and "Out of service".</td>
+        <td data-label="Settled rule">Out of service shows "Out of service". Idle shows "Insert coins" and "No change given". From 1p to 59p the screen shows the total, how much more is needed, and "No change given". At 60p or more it shows the total, the time, the kept line, and "No change given". After a ticket it shows the ticket, the kept line, and "No change given". A notice, if any, is the first line, and the next action clears it.</td>
+      </tr>
+      <tr>
+        <td data-label="Point">Phrases</td>
+        <td data-label="First card">E1 says "1 hour", E2 says "30 min", and E4 says "1 h 30 min".</td>
+        <td data-label="Settled rule">One list: 30 min, 1 h, 1 h 30 min, 2 h, 2 h 30 min, 3 h, 3 h 30 min, 4 h.</td>
+      </tr>
+      <tr>
+        <td data-label="Point">Refund</td>
+        <td data-label="First card">There is no partial refund, while R4 and R8 still return one coin.</td>
+        <td data-label="Settled rule">Cancel before the ticket returns every coin held, in the order inserted. Cancel when nothing is held does nothing. A returned single coin is not a refund of the total.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>All 28 scenarios</h3>
+  <p>Yes in the last column means the file sets the fail flag. No means the flag is absent. The runner starts a fresh engine for every scenario and runs every step, including an andThen block on that same engine. The given line is the human label. Where the label says the coins are already inserted, the steps still insert them, because the test does not trust the label alone.</p>
+  <table class="stack">
+    <thead><tr><th>Id</th><th>Rule</th><th>Title</th><th>Must refuse</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Id">S01</td><td data-label="Rule">R1</td><td data-label="Title">Exact payment buys one hour, nothing kept</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S02</td><td data-label="Rule">R2</td><td data-label="Title">A pound shows 30 min and 40p kept, then no change drops</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S03</td><td data-label="Rule">R2</td><td data-label="Title">Two coins, 70p, 30 min and 10p kept</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S04</td><td data-label="Rule">R2</td><td data-label="Title">Two pounds shows 1 h 30 min and 20p kept</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S05</td><td data-label="Rule">R3</td><td data-label="Title">The idle screen says no change is given</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S06</td><td data-label="Rule">R4</td><td data-label="Title">A 5p coin is returned at once</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S07</td><td data-label="Rule">R5</td><td data-label="Title">Cancel returns the 50p, no ticket</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S08</td><td data-label="Rule">R6</td><td data-label="Title">Confirm on 50p prints nothing and asks for 10p more</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S09</td><td data-label="Rule">R7</td><td data-label="Title">60 seconds idle returns the 50p</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S10</td><td data-label="Rule">R8</td><td data-label="Title">At 4 h the next 10p comes straight back</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S11</td><td data-label="Rule">R9</td><td data-label="Title">A printer jam with a pound in returns the pound</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S12</td><td data-label="Rule">R10</td><td data-label="Title">Out of paper rejects a pound</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S13</td><td data-label="Rule">R1</td><td data-label="Title">50p then 10p is exactly one block</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S14</td><td data-label="Rule">R1</td><td data-label="Title">110p does not round up to an hour</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S15</td><td data-label="Rule">R4</td><td data-label="Title">A 2p coin is returned and 50p stays</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S16</td><td data-label="Rule">R5</td><td data-label="Title">Cancel returns every coin in the order inserted</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S17</td><td data-label="Rule">R5</td><td data-label="Title">Cancel after the ticket printed returns nothing</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S18</td><td data-label="Rule">R6</td><td data-label="Title">Confirm on an empty station asks for 60p</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S19</td><td data-label="Rule">R6</td><td data-label="Title">Two 20p coins and confirm: 20p more, coins stay</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S20</td><td data-label="Rule">R7</td><td data-label="Title">Idle timeout returns both coins</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S21</td><td data-label="Rule">R7</td><td data-label="Title">A coin at 59 seconds restarts the clock</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S22</td><td data-label="Rule">R7</td><td data-label="Title">A refused confirm counts as a button press</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S23</td><td data-label="Rule">R8</td><td data-label="Title">A pound at 4 h is returned</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S24</td><td data-label="Rule">R8</td><td data-label="Title">20p takes 460p exactly to the 4 h limit</td><td data-label="Must refuse">No</td></tr>
+      <tr><td data-label="Id">S25</td><td data-label="Rule">R8</td><td data-label="Title">A 20p that would cross 480p is returned, the next 10p fits</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S26</td><td data-label="Rule">R9</td><td data-label="Title">Print fails on confirm: the pound is returned</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S27</td><td data-label="Rule">R9</td><td data-label="Title">Paper runs out with coins held: coins returned</td><td data-label="Must refuse">Yes</td></tr>
+      <tr><td data-label="Id">S28</td><td data-label="Rule">R10</td><td data-label="Title">After servicing the station takes coins again</td><td data-label="Must refuse">No</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Three scenarios beside the JSON</h3>
+  <p>Display checks look for a fragment inside a single line. "10p more" matches the notice "Cannot print: 10p more". "Maximum stay" matches "Maximum stay 4 h reached". Extra lines are allowed. Every expected field is checked.</p>
+
+  <div class="pair">
+    <div class="card">
+      <p class="eyebrow">S01 in words</p>
+      <p><strong>Given</strong> an empty pay station.</p>
+      <p><strong>When</strong> the driver inserts 100p, inserts 20p, and confirms.</p>
+      <p><strong>Then</strong> the ticket is 60 minutes, 0p is kept, nothing is returned, and the display includes "Ticket: 1 h" and "Nothing kept".</p>
+      <p>Must refuse: no. This is the exact-payment case.</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">S01 JSON</p>
+      <pre>{
+  "id": "S01",
+  "rule": "R1",
+  "title": "Exact payment buys one hour, nothing kept",
+  "given": "an empty pay station",
+  "steps": [
+    {"do": "insert", "pence": 100},
+    {"do": "insert", "pence": 20},
+    {"do": "confirm"}
+  ],
+  "then": {
+    "ticketMinutes": 60,
+    "ticketKeptPence": 0,
+    "returned": [],
+    "displayIncludes": ["Ticket: 1 h", "Nothing kept"]
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="card">
+      <p class="eyebrow">S08 in words</p>
+      <p><strong>Given</strong> the label "50p inserted". The steps still insert that coin, from an empty engine.</p>
+      <p><strong>When</strong> the driver inserts 50p and presses confirm.</p>
+      <p><strong>Then</strong> no ticket is printed, the total stays 50p, nothing is returned, and the display includes "10p more".</p>
+      <p>Must refuse: yes. Confirm must not print a ticket under 60p.</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">S08 JSON</p>
+      <pre>{
+  "id": "S08",
+  "rule": "R6",
+  "fail": true,
+  "title": "Confirm on 50p prints nothing and asks for 10p more",
+  "given": "50p inserted",
+  "steps": [
+    {"do": "insert", "pence": 50},
+    {"do": "confirm"}
+  ],
+  "then": {
+    "ticketMinutes": null,
+    "totalPence": 50,
+    "returned": [],
+    "displayIncludes": ["10p more"]
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="card">
+      <p class="eyebrow">S25 in words</p>
+      <p><strong>Given</strong> the label "470p inserted". The steps insert 200p, 200p, 50p, 20p and then 20p.</p>
+      <p><strong>When</strong> that last 20p is inserted.</p>
+      <p><strong>Then</strong> the 20p is returned, the total stays 470p, and the display includes "Maximum stay".</p>
+      <p><strong>When</strong> the driver then inserts 10p.</p>
+      <p><strong>Then</strong> the total is 480p, and the display includes "4 h" and "Nothing kept".</p>
+      <p>Must refuse: yes. This is the coin Q1 had assumed would be kept.</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">S25 JSON</p>
+      <pre>{
+  "id": "S25",
+  "rule": "R8",
+  "fail": true,
+  "title": "A 20p that would cross 480p is returned, the next 10p fits",
+  "given": "470p inserted",
+  "steps": [
+    {"do": "insert", "pence": 200},
+    {"do": "insert", "pence": 200},
+    {"do": "insert", "pence": 50},
+    {"do": "insert", "pence": 20},
+    {"do": "insert", "pence": 20}
+  ],
+  "then": {
+    "returned": [20],
+    "totalPence": 470,
+    "displayIncludes": ["Maximum stay"]
+  },
+  "andThen": {
+    "steps": [
+      {"do": "insert", "pence": 10}
+    ],
+    "then": {
+      "totalPence": 480,
+      "displayIncludes": ["4 h", "Nothing kept"]
+    }
+  }
+}</pre>
+    </div>
+  </div>
+
+  <h3>The test evidence</h3>
+  <p>The command was <strong>node --test</strong>, run on 9 December 2026. The first run happened after the scenario runner existed and before the engine file existed. The test output names that missing module paystation.js. All 28 scenarios ran, including the rows with the fail flag. The first summary, exit code 1, is copied from that output.</p>
+  <pre>not ok 1 - S01 R1 Exact payment buys one hour, nothing kept
+    Cannot find module './paystation.js'
+  code: 'MODULE_NOT_FOUND'
+
+1..28
+# tests 28
+# suites 0
+# pass 0
+# fail 28
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108.2872</pre>
+  <p>After the engine was written, the same command exited 0. The engine uses CommonJS and has no dependencies, timers or I/O. The spec, the scenarios file and the existing project files were left unchanged. The second summary is copied from that output.</p>
+  <pre>1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.0954</pre>
+  <p>The test record's claims are that the runner, the engine and the test note were created, and that node --test passes with 28 tests, 0 failures and 0 skipped. The record's next action is a review of those files. It does not say the owner accepted a real tariff.</p>
+</section>
+
+<section class="card" id="s9">
+  <p class="eyebrow">Section 9</p>
+  <h2>9. How the work is proved</h2>
+  <p>Three controls sit on top of a passing check. Read the real result. Have someone other than the author try to break it, in proportion to the risk. Keep installed, executed and accepted apart. The agent can say the checks pass. Only the owner says the work is accepted.</p>
+
+  <h3>Read-back</h3>
+  <p>Before you report, look at the result in the place where the person will meet it, not at the agent's memory of making it. An agent at Northgate Cycles, the invented shop, edited a configuration file, saw no error, and reported that the opening hours were updated. The live page still showed the old hours. The file was a template the site reads on the next deployment. The agent had checked that its edit was saved. It had not looked at the page a customer sees.</p>
+  <p>Find the real home of the result. Where you can, use a different path from the one that made it: open the page rather than the file, query the system rather than the log of the call. Compare what you see with each check on the card. Record what you saw, including the command and its output. Note any difference, even a small one, and fix it or report it. If you could not run a check, mark it unchecked and say why. Do not infer a pass. Pair each check with the failure case. "No error" is silence, and silence is not evidence. If you change the result after looking, look again.</p>
+  <p>A person spot-checks one item before accepting, and picks the item the agent is least likely to have tested, such as the last row, the mobile view, or a record with unusual text. If a report only says "done", ask where it was looked at. Accept or reject from what was observed, not from how confident the report sounds.</p>
+  <p>On this demo the lead read the engine and the runner line by line, confirmed the spec and the scenarios file were unchanged, and ran the tests again: 28 pass, 0 fail. The browser prototype of the same engine and the same scenarios showed 28 of 28. That is a read-back of the demo. It is not a read-back of a live car park.</p>
+
+  <h3>Independent review</h3>
+  <p>Checking your own work is discipline, not review. An analyst at Millbrook Rovers asked an agent how many members renewed. The agent wrote the query, ran it, and in the same session reviewed its own work and found it correct. The query counted anyone with a payment in the period, including people who had paid for a guest pass. The review repeated the assumption, because it had the same context and the same blind spot. A second pass catches errors when it differs from the first: another agent, another model, another person, or a fresh session given the acceptance and the evidence but not the author's story.</p>
+  <p>The lead states the review level, then prepares a packet: the acceptance card, the exact output, the approved evidence, and what was not checked. The packet leaves out the author's reasoning and the author's verdict. The lead does not argue the reviewer into agreement. Findings the lead accepts get fixed. Findings the lead disputes get an answer with evidence. The reviewer reads the card first, then the output, then the evidence, and tries to break the work. Findings are marked in three grades: blocks acceptance, should change, or note. The reviewer states what it could not check. The reviewer does not accept the work.</p>
+  <p>Agreement is information, not authority. Two agents trained on similar data can be wrong in the same way. The owner reads disagreements. A disagreement is the most useful output of the review. The owner may overrule a reviewer, and records why. The reviewer does not fix the work silently.</p>
+  <p>The pay station review was this control applied to the card, before the build. A different model, in a read-only pass, received the card and not a verdict, and it found the wrong sum, the contradictory cap, the missing fault cases and the thin examples. Those findings went back to the lead and were settled into the spec. That is a review of the card. No second model reviewed the finished engine. The lead's own line-by-line read is a read-back, which section 8 already counted.</p>
+
+  <h3>Claim discipline</h3>
+  <p>Each small step proves something small. The sentence a reader hears is usually bigger than the proof. A team lead at Northgate Cycles asked whether a new stock-alert automation was working. The agent said it was live and that the alert had gone to the buyers. What it knew was that the automation had been installed, that a test run had once executed, and that a calendar invite for the review meeting had been sent. The alert had not gone to anyone. Three facts had been merged into one confident sentence.</p>
+  <p>Use three states, and do not collapse them. Installed means the thing exists where it will run. Executed means it ran, and the run's output is on record. Accepted means the named owner has looked at the result and said yes. An agent may say installed or executed on its own evidence. It never says accepted. An event proves the event and nothing more. A sent invite proves an invite was sent, not that anyone will come. A calendar booking proves a slot was held, not that the meeting happened or the decision was made. A merged change proves it joined the main line, not that it is live or that it works. An action item written by a model proves a model wrote a task, not that anybody agreed to do it.</p>
+  <p>Label a figure, a quote or a claim. Literal means copied from a named source, with the source. Inferred means worked out from something else, with the reasoning in a line. Illustrative means an invented example for the reader, never to be taken as fact. The pay station tariff is illustrative. So are the Northgate and Millbrook stories. The two test summaries in section 8 are literal copies of the demo output. Unlabelled numbers should be treated as unlabelled.</p>
+  <p>On this run the engine and the tests exist, so the demo is installed. The command node --test was executed twice in the record: first 28 failures, then 28 passes and 0 failures, with the durations 108.2872 ms and 85.0954 ms. The browser prototype executed the same scenarios and showed 28 of 28. Accepted is not claimed. The card's date was assumed. The run says the checks pass, and that this does not mean the rules suit a real car park. "No objections" would not close that gap. Acceptance is an explicit act, written in the task record.</p>
+
+  <h3>Passing checks are not acceptance</h3>
+  <p>Every kind of output shares three done checks. The acceptance checks pass. The result was read back in its real home. The claims in the report are backed by evidence. Beyond those, each kind of output has its own list, and section 10 points at them. For code, MechOS also asks that tests were seen to fail before the change and pass after, that the full suite passes in the pipeline and not only on one machine, that another person or an independent reviewer has read the diff, that security and dependency checks are clean or the findings are recorded, that you can see if it misbehaves and can undo it, and that it runs in a real or staging environment rather than only in a test harness.</p>
+  <p>This demo shows the tests failing first and passing after, on the recorded command, and it shows the lead reading the files. It does not record a pipeline run, a security scan, or a staging car park. Calling the 28 passes "accepted" would repeat the stock-alert mistake. The owner still has to look, and to say yes.</p>
+</section>
+
+<section class="card" id="s10">
+  <p class="eyebrow">Section 10</p>
+  <h2>10. Sizing, mistakes and a checklist</h2>
+  <p>A definition of ready is the short list that must be true before work starts. A definition of done is the list of checks that must pass before work counts as finished. Both are written down, and a named person confirms them, not "the team". Agents start fast. If nobody has said what ready means, they answer the wrong question with confidence. If nobody has said what done means, they stop when the output looks finished. Looking finished is not the same as being checked.</p>
+  <p>Harbourside Lettings asked for a six-slide deck for a landlord meeting. Ready was not met: the owner was named and the audience was not. The agent asked, learned it was five landlords who care about void periods, and wrote that down. At the end the agent opened each slide as an image, found that the chart label on slide four was cut off, fixed it, checked the figures against the lettings report, and told the owner which checks it had run. The owner opened the deck in the meeting software on the real laptop before accepting.</p>
+
+  <h3>Size the card to the risk</h3>
+  <table class="stack">
+    <thead><tr><th>Risk</th><th>What you write and who looks</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-label="Risk">Small. Reversible, internal, easy to see.</td>
+        <td data-label="What you write and who looks">One sentence of the expected result, confirmed in chat. If a glance can tell you it worked, that sentence is the card. One look in the real home. A self-check against the card, and a person glances at the result. Use the right state word, label any number, and keep the claims block short.</td>
+      </tr>
+      <tr>
+        <td data-label="Risk">Normal. Someone will rely on it.</td>
+        <td data-label="What you write and who looks">The full card, with a failure case. Add an eval set only if the output varies. Observe every check, and keep the evidence in the task record. One independent pass, from a fresh session or another model with the packet, plus the owner's review. A full claims block, with the claim check run before the report goes to the owner.</td>
+      </tr>
+      <tr>
+        <td data-label="Risk">High. Money, personal data, external, irreversible, or consequential.</td>
+        <td data-label="What you write and who looks">The full card, at least five eval cases, one of them a boundary case, reviewed by someone other than the author. Record later changes to the card, and who agreed. An observer other than the author does the read-back. External actions use the other system's receipt, not the agent's log. Add a different model or person, a human who has read the packet, and a split across two sessions. Add a specialist only for a distinct risk that pair cannot test, such as security or legal. Every claim has a receipt or an independent observation. No inferred claim goes outside without the owner's explicit sign-off on the inference.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Stacking many reviewers on low-risk work spends attention where it does not change the outcome. Review has a cost. Spend it where the risk is.</p>
+
+  <h3>Common mistakes</h3>
+  <p><strong>Card.</strong> A check such as "is well structured" can only be read by the agent that wrote it. A set of success cases passes every run. If you change the card after seeing the result so that it matches what was produced, record the change and who agreed. Using the same examples to tune the prompt and to judge the result hides the misses. Hold two or three back. A passing check is not acceptance.</p>
+  <p><strong>Examples.</strong> Examples written after the code describe what exists, not what was wanted. Vague values hide the cases that matter. A scripted click says nothing about the rule. One person writing the whole map misses the disagreements that find the gaps. An unknown rule dressed up as a fact should have stayed a question. An eval set written only by the model being evaluated will favour that model.</p>
+  <p><strong>Read-back.</strong> Reading the file you wrote is the wrong place when the reader meets a deployed page or a sent message. Reading the agent's summary is not a look at the result. Checking only the happy path leaves the failure case unopened. Treating "no error" as success trusts silence. Looking once, then changing the work and not looking again, drops the new mistake. Reporting a pass when the checking tool was unavailable invents a result.</p>
+  <p><strong>Review.</strong> Giving the reviewer the author's summary produces agreement. Asking "is this good?" skips the checks. Two agents agreeing is not a reason to skip the owner. A reviewer who fixes the work silently leaves no record. Dropping the "could not check" list hides the gap. A packet that never produces a finding is too gentle, or it has leaked the conclusion.</p>
+  <p><strong>Claims.</strong> "Set up" or "live" is the wrong word when you have only shown installation. A clean run is not a test if the test could not fail. An AI-written number with no source is not a finding. Silence in a thread is not acceptance. A calendar booking is not a decision. An illustrative figure does not belong in a table of real ones.</p>
+  <p><strong>Evals.</strong> One impressive answer is not a pass rate. A single run is not a pass rate. Deleting a failing case to raise the score hides the failure. A model's grade is not truth until a person has checked a sample. An average that hides the failed cases breaks the claim. Checks that only match the instruction's own wording mostly prove the agent copied the instruction.</p>
+  <p><strong>Done.</strong> A generic checklist on every task ignores the output. Merged, or sent, is not done if nobody read the result where it lives. The agent does not mark its own work accepted. A ticket title is not a specification. Adding checks until nothing can finish is the opposite fault. Keep the list to the risk. Review the lists every few weeks. Add a check when something slips through. Remove a check that never finds anything.</p>
+
+  <div class="checklist">
+    <h3>Checklist to reuse</h3>
+    <p>Work is ready when every line below is true, or the missing line is parked with a named person. Work is done when the last four lines are true and the owner has accepted. Print this block and fill it in.</p>
+    <ol>
+      <li>Name the owner who will accept the work.</li>
+      <li>Write the outcome in one sentence, with no solution inside it.</li>
+      <li>Name the reader, and what they will do with the result.</li>
+      <li>Map the story, the rules, the examples and the questions, using real values.</li>
+      <li>Give every rule at least two examples, including one that should fail or refuse.</li>
+      <li>If the output varies, write the must-contain and must-not-contain rows, and hold two or three cases back.</li>
+      <li>Write the boundaries. Ask before anyone sends, spends, deletes, deploys, publishes, or changes someone else's work.</li>
+      <li>Answer blocking questions, or park them with a named person. Split the story if one rule has more than about five examples, or if the questions pile up.</li>
+      <li>For large, risky or unclear work, wait for the owner's yes. Otherwise write the card from the request and name the assumptions on it.</li>
+      <li>Write the tests or the review checks before the work, and see a failure case fail.</li>
+      <li>Read the result in the place the reader will meet it, and say which checks you could not run.</li>
+      <li>When someone will rely on the work, give a second pass the card and the evidence, not your conclusion.</li>
+      <li>Say what is installed, what was executed and what the owner has accepted. Label figures as literal, inferred or illustrative.</li>
+      <li>Stop at the checks. The named owner accepts. You do not.</li>
+    </ol>
+  </div>
+
+  <h3>Add the checks for the output type</h3>
+  <p>Keep the shared three on every type: the acceptance checks pass, the result was read back in its real home, and the claims are backed by evidence. Then add the lines for the type you are finishing.</p>
+  <table class="stack">
+    <thead><tr><th>Type</th><th>Extra checks</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Type">Written document</td><td data-label="Extra checks">The reader and the purpose are in the first paragraph. Figures, dates and names were checked against their sources. It opens and prints as it will be used. Terms stay consistent. Someone other than the author has read it from start to finish.</td></tr>
+      <tr><td data-label="Type">Slide deck</td><td data-label="Extra checks">Open the finished file and view every slide as rendered. No text overflows. Each slide makes one point. Numbers match the source. It opens in the tool the audience will use, with fonts that exist there.</td></tr>
+      <tr><td data-label="Type">Email or message</td><td data-label="Extra checks">The owner confirmed the recipient list. The first sentence says what the reader needs to know or do. Names, dates, amounts and links were checked. It is a draft until a named person approves sending.</td></tr>
+      <tr><td data-label="Type">Code change</td><td data-label="Extra checks">Tests existed, failed before the change and passed after. The suite passes in the pipeline. Someone other than the author has read the diff. Security, secrets and dependency checks are clean or the findings are recorded. There is a way to see misbehaviour and a way to undo the change. It runs in the real or staging environment.</td></tr>
+      <tr><td data-label="Type">Data or analysis</td><td data-label="Extra checks">The source and the date of the data are stated. Counts reconcile, with exclusions explained. A second method or a hand check agrees on a sample. Assumptions sit beside the result. Charts show the axis, the units and the sample size. Nothing personal is in the output that the reader should not see.</td></tr>
+      <tr><td data-label="Type">Image or video</td><td data-label="Extra checks">Open the image at the size it will be shown, or watch the video from start to end at normal speed with sound. Text, captions and proportions are right. Rights are recorded. It plays in the format and on the device it will be used on. Facts that are shown were checked.</td></tr>
+      <tr><td data-label="Type">Automation</td><td data-label="Extra checks">It ran on a small sample first, and a person inspected the output. A dry mode shows what it would do without doing it. It stops on error. Anything it deletes, sends or spends waits for the owner's yes. The schedule, the account and the alerts are written down, and there is a documented way to switch it off.</td></tr>
+      <tr><td data-label="Type">Customer handoff, or anything published</td><td data-label="Extra checks">The recipient can run it without the builder, and has tested their access. Open issues are listed in plain words. The handoff record shows what was checked and what was not. The customer's owner has accepted in writing. For anything public or shared, read it back in its real home, as the audience sees it.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Card to copy</h3>
+  <p>Copy this shape. Fill it before you build. Three to seven checks is the range. One of them must be able to fail.</p>
+  <table class="stack">
+    <thead><tr><th>Field</th><th>What to write</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Field">Task</td><td data-label="What to write">The name of the work.</td></tr>
+      <tr><td data-label="Field">Owner</td><td data-label="What to write">The one person who accepts it.</td></tr>
+      <tr><td data-label="Field">Date agreed</td><td data-label="What to write">The date of the owner's yes, or the date you assumed, with the assumption written beside it.</td></tr>
+      <tr><td data-label="Field">Outcome</td><td data-label="What to write">One sentence: what will be true afterwards that is not true now.</td></tr>
+      <tr><td data-label="Field">Checks</td><td data-label="What to write">Given a starting situation, when something happens, then this observable result.</td></tr>
+      <tr><td data-label="Field">Must fail or refuse</td><td data-label="What to write">At least one situation where the work should stop, warn or refuse.</td></tr>
+      <tr><td data-label="Field">Examples</td><td data-label="What to write">Only if the output varies. Input, must contain, must not contain. Hold two or three rows back from tuning.</td></tr>
+      <tr><td data-label="Field">Boundaries</td><td data-label="What to write">Sending or sharing outside the team, spending money, deleting or overwriting, deploying or publishing, changing someone else's work, and anything else this task must not do.</td></tr>
+      <tr><td data-label="Field">Confirmed</td><td data-label="What to write">The owner's yes, with the date. Leave it blank until that yes exists.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>Mechanical Rock UK. MechOS. Internal explainer. The pay station example is invented.</p>
+</footer>
+
+</div>
+</body>
+</html>
