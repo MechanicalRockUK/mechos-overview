@@ -30,12 +30,12 @@ outcomes = [
     ("Accountable for go-live", "A safer go-live", "A named person's yes before release. An independent go-live check for when no engineering team is involved, built and tested on an invented prototype."),
 ]
 outcomes_html = "".join(
-    f'<div class="card"><p class="who">{escape(who)}</p><h4>{escape(h)}</h4><p>{escape(p)}</p></div>'
+    f'<div class="card"><p class="who">{escape(who)}</p><h3>{escape(h)}</h3><p>{escape(p)}</p></div>'
     for who, h, p in outcomes)
 
 steps = [
     ("A seat drafts", "Each agent has one job, the skills it follows and only the tools it needs."),
-    ("Claims are checked", "Every number and claim is tested against its source before anything goes out."),
+    ("Claims are checked", "Flagged wording is checked by a person against a register of evidence. The tool does not open the evidence itself."),
     ("A second model reviews", "A model from a different provider checks the work read-only, against the same acceptance."),
     ("A named person decides", "Nothing leaves until its approver says yes. Agents never send."),
 ]
@@ -96,6 +96,20 @@ PACK_ORDER = ["ai-kickstarter", "delivery-signal-scan", "maturity-review", "meas
               "ai-ways-of-working", "bdd-kickstart", "assess"] + ENGINEERING
 ENG_LABEL = "Engineering IP, below the line"
 packs = [read_pack(MECHOS / "mechos" / "accelerators" / f"{slug}.md") for slug in PACK_ORDER]
+for k in packs:
+    if k["slug"] == "delivery-signal-scan":
+        k["what"] += " It has run read-only on public repositories with years of history."
+    elif k["slug"] == "maturity-review":
+        k["name"] = "Maturity assessment"
+        k["what"] = (
+            "A report of where delivery stands in five areas, and which three things to fix first. "
+            "The one run so far was a desk review of our own records, without interviews."
+        )
+    elif k["slug"] == "well-architected-review":
+        k["what"] = (
+            "An AWS Well-Architected review written to run on each AWS build, "
+            "so risks are found while they're cheap to fix. It has not run as a line."
+        )
 
 
 def pack_card(k):
@@ -104,9 +118,9 @@ def pack_card(k):
     label = ENG_LABEL if k["slug"] in ENGINEERING else f"Part {ENG_LABEL}" if k["slug"] in PART_ENGINEERING else ""
     eng = f'<span class="eng">{label}</span>' if label else ""
     return (f'<article class="pack"><div class="tags"><span class="kind">{escape(kind)}</span>{eng}</div>'
-            f'<h4>{escape(k["name"])}</h4><p>{escape(k["what"])}</p>'
-            f'<h5>The simulation is designed to show</h5><p class="sees">{escape(k["sees"])}</p>'
-            f'<h5>When it runs, you get</h5><ul>{gets}</ul></article>')
+            f'<h3>{escape(k["name"])}</h3><p>{escape(k["what"])}</p>'
+            f'<h4>The simulation is designed to show</h4><p class="sees">{escape(k["sees"])}</p>'
+            f'<h4>When it runs, you get</h4><ul>{gets}</ul></article>')
 
 
 packs_html = "".join(pack_card(k) for k in packs)
@@ -118,7 +132,7 @@ parts = [
     ("Gates", "Acceptance agreed first, every claim checked, a second-model review and a named person's yes."),
     ("Records", "A Claims block at the end of every step, and a baseline every result is measured against."),
 ]
-parts_html = "".join(f'<div class="part"><h4>{escape(h)}</h4><p>{escape(t)}</p></div>' for h, t in parts)
+parts_html = "".join(f'<div class="part"><h3>{escape(h)}</h3><p>{escape(t)}</p></div>' for h, t in parts)
 
 motions = [
     ("1", "Simulate", "Watch MechOS run one line of your work end to end. First on a fictional scenario, then on one of your own processes with sample data, on your tenant. Your people are the approvers. You see a false claim caught, a boundary held and a second model push back.", "Embed"),
@@ -126,7 +140,7 @@ motions = [
     ("3", "Run", "Your team runs it, and MechOps can run it with you. Agents take on more one class of change at a time, only when the measures hold and your approver agrees in writing.", "Run and improve"),
 ]
 motions_html = "".join(
-    f'<div class="motion"><span class="num">{n}</span><h4>{escape(h)}</h4><p>{escape(t)}</p><span class="map">Mechanical Rock: {escape(m)}</span></div>'
+    f'<div class="motion"><span class="num">{n}</span><h3>{escape(h)}</h3><p>{escape(t)}</p><span class="map">Mechanical Rock: {escape(m)}</span></div>'
     for n, h, t, m in motions)
 
 functions = ["Business and strategy", "Business analysis", "Requirements", "Product", "HR and people", "Operations"]
@@ -137,7 +151,7 @@ def cards(items):
 
 
 steps_html = "".join(
-    f'<div class="step"><span class="num">{i}</span><h4>{escape(h)}</h4><p>{escape(p)}</p></div>'
+    f'<div class="step"><span class="num">{i}</span><h3>{escape(h)}</h3><p>{escape(p)}</p></div>'
     for i, (h, p) in enumerate(steps, 1))
 groups_html = "".join(
     f'<section class="group"><h3>{escape(t)}</h3><p class="lead">{escape(s)}</p><div class="cards">{cards(items)}</div></section>'
@@ -331,7 +345,7 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .step:last-child{{background:var(--ch);border-color:var(--ch);color:#fff}}
 .step:last-child .num{{color:var(--gold)}}
 .num{{font-weight:900;font-size:26px;color:var(--teald)}}
-.step h4,.card h4{{margin:6px 0 6px;font-size:18px}}
+.step h3,.card h3,.step h4,.card h4{{margin:6px 0 6px;font-size:18px;color:inherit}}
 .step p,.card p{{margin:0;font-size:15px}}
 .note{{background:var(--lg);border-left:6px solid var(--gold);padding:16px 20px;border-radius:8px;margin-top:20px}}
 .group{{padding-top:36px}}
@@ -346,9 +360,9 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .pstep p{{margin:0;font-size:14px}}
 .packs{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}}
 .pack{{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff;border-top:5px solid var(--teal)}}
-.pack h4{{margin:8px 0 6px;font-size:20px}}
+.pack h3{{margin:8px 0 6px;font-size:20px;color:inherit}}
 .pack p{{margin:0 0 10px;font-size:15px}}
-.pack h5{{margin:10px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--teald)}}
+.pack h4{{margin:10px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--teald)}}
 .pack ul{{margin:0;padding-left:18px;font-size:14px}}
 .tags{{display:flex;gap:8px;flex-wrap:wrap}}
 .kind{{background:var(--ch);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}}
@@ -357,19 +371,19 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .layers{{display:grid;gap:12px;margin-top:16px}}
 .layer{{border:2px solid var(--teal);background:var(--tint);border-radius:14px;padding:18px 22px}}
 .layer.below{{border-color:var(--line);background:var(--lg)}}
-.layer h4{{margin:0 0 6px;font-size:20px}}
+.layer h3{{margin:0 0 6px;font-size:20px;color:inherit}}
 .layer p,.pass p{{margin:0;font-size:15px}}
 .pass{{border-top:3px dashed var(--gold);border-bottom:3px dashed var(--gold);padding:12px 22px}}
 .len{{background:#FDF1DD;color:var(--goldd);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}}
 .parts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}}
 .part{{background:var(--lg);border-left:5px solid var(--teal);border-radius:10px;padding:14px 16px}}
-.part h4{{margin:0 0 4px;font-size:18px}}
+.part h3{{margin:0 0 4px;font-size:18px;color:inherit}}
 .part p{{margin:0;font-size:14px}}
 .motions{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}}
 .motion{{border:2px solid var(--teal);background:var(--tint);border-radius:16px;padding:22px}}
 .motion:nth-child(3){{background:var(--ch);border-color:var(--ch);color:#fff}}
 .motion:nth-child(3) .num{{color:var(--gold)}}
-.motion h4{{font-size:24px;margin:4px 0 8px}}
+.motion h3{{font-size:24px;margin:4px 0 8px;color:inherit}}
 .motion p{{margin:0 0 12px;font-size:15px}}
 .map{{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.8}}
 .sees{{font-size:14px;background:var(--lg);border-radius:8px;padding:8px 10px}}
@@ -412,9 +426,9 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <h2>Above the line and below it</h2>
     <p class="lead">MechOS isn't a tool for engineering teams. It sits above their workflow. This is how the two are designed to meet. The link between them has not been run yet, and a person passes the information across.</p>
     <div class="layers">
-      <div class="layer"><h4>Above the line: MechOS</h4><p>What to build and why. The measure that should move and the one that must not get worse. Examples of what right looks like. Who says yes. Whether to keep, change or stop.</p></div>
+      <div class="layer"><h3>Above the line: MechOS</h3><p>What to build and why. The measure that should move and the one that must not get worse. Examples of what right looks like. Who says yes. Whether to keep, change or stop.</p></div>
       <div class="pass"><p><strong>Down:</strong> the brief, the metric, the counter-metric and the agreed examples.</p><p><strong>Up:</strong> a weekly measure of what shipped, how the work moved and what went wrong.</p></div>
-      <div class="layer below"><h4>Below the line: an engineering workflow</h4><p>The engineering team's own enforced steps: brief, spec, slices, gated review, bug hunt and testing, release with a go-live audit, and a weekly measure.</p></div>
+      <div class="layer below"><h3>Below the line: an engineering workflow</h3><p>The engineering team's own enforced steps: brief, spec, slices, gated review, bug hunt and testing, release with a go-live audit, and a weekly measure.</p></div>
     </div>
     <div class="note"><strong>When no engineering team is in the loop,</strong> whoever built it shouldn't be the only one to check it. A go-live gate covering tests, security, cost, data and the way back is that second authority. It is built and tested on an invented prototype, and has run on our own work, with no result accepted yet. The accountable person still decides.</div>
     <div class="note"><strong>When a prototype becomes a product,</strong> with real users, real data or money, it should move onto an engineering workflow. The brief, measures and agreed examples go with it.</div>
@@ -452,13 +466,13 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   {films_html}
   <section id="standup">
     <h2>From a standup to agreed scenarios</h2>
-    <p class="lead">Most requirements start as a conversation, not a ticket. Here a team holds a five-minute standup and the product owner raises a feature. MechOS turns the recording into notes, rules and examples in that organisation's own context, a second model reviews them, and a third builds the change test-first. We ran it three times: a retailer, a mobile network and a building society. Every organisation and person is invented.</p>
+    <p class="lead">Most requirements start as a conversation, not a ticket. Here a team holds a standup of about five minutes and the product owner raises a feature. MechOS turns the recording into notes, rules and examples in that organisation's own context, a second model reviews them, and a third builds the change test-first. We ran it three times: a retailer, a mobile network and a building society. Every organisation and person is invented.</p>
     <div class="cards">
-      <div class="card"><h4>Retail</h4><p>Collection slot limits for click and collect, with the next best slot offered when one is full. 45 scenarios, all passing.</p></div>
-      <div class="card"><h4>Telco</h4><p>One offer before a customer hits their spend cap, never a list, with emergency calls never blocked. 45 scenarios, all passing.</p></div>
-      <div class="card"><h4>Building society</h4><p>A nudge to cover a payment from the member's own savings. Service, not sales, with a case handler for members who need support. 43 scenarios, all passing.</p></div>
+      <div class="card"><h3>Retail</h3><p>Collection slot limits for click and collect, with the next best slot offered when one is full. 45 scenarios, all passing.</p></div>
+      <div class="card"><h3>Telco</h3><p>One offer before a customer hits their spend cap, never a list, with emergency calls never blocked. 45 scenarios, all passing.</p></div>
+      <div class="card"><h3>Building society</h3><p>A nudge to cover a payment from the member's own savings. Service, not sales, with a case handler for members who need support. 43 scenarios, all passing.</p></div>
     </div>
-    <div class="note"><strong>The tests do real work.</strong> We planted deliberate bugs in each build. The tests caught every one. In telco, one bug got past the first set of scenarios, so a new scenario was added and labelled as added after the build.</div>
+    <div class="note">In telco, one bug got past the first scenarios, so a scenario was added after the build and labelled as such. We had planted deliberate bugs in each build. The finished tests then caught the planted bugs.</div>
     <div class="simlinks"><a href="standup/index.html">Play a standup and click through the scenarios</a></div>
   </section>
   <section>
@@ -481,9 +495,9 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <h2>Works with Anthropic, OpenAI and xAI</h2>
     <p class="lead">MechOS isn't tied to one model. Whichever one your team works in leads. The names below are our defaults. Where it can, the reviewer comes from a different provider to the one that did the work.</p>
     <div class="steps">
-      <div class="step"><span class="num">Anthropic</span><h4>Claude leads by default</h4><p>Claude scopes, drafts and checks its own work against the agreed acceptance.</p></div>
-      <div class="step"><span class="num">OpenAI</span><h4>Codex reviews</h4><p>Codex reviews read-only, so the review stays independent of the build.</p></div>
-      <div class="step"><span class="num">xAI</span><h4>Grok adds a third view</h4><p>Grok joins as an optional third reviewer or worker, where the data rules allow it.</p></div>
+      <div class="step"><span class="num">Anthropic</span><h3>Claude leads by default</h3><p>Claude scopes, drafts and checks its own work against the agreed acceptance.</p></div>
+      <div class="step"><span class="num">OpenAI</span><h3>Codex reviews</h3><p>Codex reviews read-only, so the review stays independent of the build.</p></div>
+      <div class="step"><span class="num">xAI</span><h3>Grok adds a third view</h3><p>Grok joins as an optional third reviewer or worker, where the data rules allow it.</p></div>
     </div>
     <div class="chips"><span>Built with your team, not just for them</span><span>Small expert teams</span><span>Proof before claims</span><span>Community first</span><span>Honest numbers</span></div>
   </section>
@@ -500,7 +514,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   <section>
     <h2>Where it stands</h2>
     <p class="lead">We hold ourselves to the rule we ask of agents: claim only what you can show.</p>
-    <p>We're proving MechOS on our own work first. The lines grew from Mechanical Rock's kickstarts and discovery offers, and they're being set up on MechOS now. A simulation shows you exactly what runs today, and we'll tell you what hasn't been run yet.</p>
+    <p>We're proving MechOS on our own work first. The lines grew from Mechanical Rock's kickstarts and discovery offers, and they're being set up on MechOS now. The worked examples have run on invented data. A delivery signal scan has also run read-only on public repositories with years of history. A forecast backtest has run once on one real public history. A maturity desk review of our own records has run once, without interviews. The go-live gate has run on two pieces of our own work, with no result accepted yet. The claims checker has run on our own pages and on the public overview. None of these has been used on a client.</p>
   </section>
   <div class="cta">
     <h2>See it run on your work</h2>
