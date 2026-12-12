@@ -212,6 +212,10 @@ def public_explainer(name, html):
             back + ' or <a href="../index.html">the MechOS overview</a>',
             1,
         )
+    if html.count("</head>") != 1:
+        raise RuntimeError(f"{name} head count is {html.count('</head>')}")
+    if 'name="robots"' not in html:
+        html = html.replace("</head>", '<meta name="robots" content="noindex">\n</head>', 1)
     assert_public(name, html)
     return html
 
@@ -283,7 +287,8 @@ def publish_explainers():
         '<section id="films">'
         '<h2>Watch how each part works</h2>'
         '<p class="lead">Ten short silent films with captions, one for each part of MechOS. '
-        'Every example uses invented people, firms and data, and each film says plainly what has not yet been used on a client.</p>'
+        'The people, firms and data in the examples are invented. Each film\'s page says what has run, on what, '
+        'and what has not yet been used on a client.</p>'
         f'<div class="films">{"".join(cards_html)}</div>'
         '<div class="simlinks"><a href="explainers/index.html">See all ten explainers</a></div>'
         '</section>'
