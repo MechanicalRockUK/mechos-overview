@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What MechOS is | MechOS explainers</title>
+<meta name="description" content="MechOS helps you decide what to build, agree what right looks like, check it before it goes live and see whether it was worth it.">
+<style>
+  :root {
+    --ink: #1F1D1E;
+    --muted: #4A4A4C;
+    --page: #FFFFFF;
+    --soft: #F3F5F5;
+    --line: #C9D3D3;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-dark: #8A4B00;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 36px 48px 64px; }
+  a { color: var(--dark); }
+  a:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0 0 14px; }
+  h1 { font-size: 64px; font-weight: 900; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 26px; margin-bottom: 6px; }
+  p, li { font-size: 24px; }
+  p { margin: 0 0 14px; }
+  .brand { margin: 0 0 18px; font-size: 30px; font-weight: 900; letter-spacing: 0.01em; }
+  .brand .os { color: var(--amber-dark); }
+  .brand .by { font-size: 20px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.mast, .card, nav.toc {
+    background: var(--page);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 44px 24px;
+    margin: 0 0 28px;
+  }
+  header.mast { border-left: 14px solid var(--teal); padding-bottom: 28px; }
+  .lead { font-size: 34px; line-height: 1.35; font-weight: 700; margin: 8px 0 20px; max-width: 1300px; }
+  .state { font-size: 24px; margin: 0; }
+  .chip {
+    display: inline-block;
+    background: var(--amber-tint);
+    color: var(--amber-dark);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-weight: 900;
+    font-size: 22px;
+    margin-right: 10px;
+  }
+  nav.toc { padding: 18px 44px 10px; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav.toc li { font-size: 22px; margin: 0 0 8px; }
+  ul, ol { margin: 0 0 16px; padding-left: 30px; }
+  li { margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 16px; }
+  .col { border-top: 10px solid var(--teal); background: var(--teal-tint); border-radius: 12px; padding: 18px 26px 8px; }
+  .col.amber { border-top-color: var(--amber); background: var(--amber-tint); }
+  .col h3 { font-size: 26px; }
+  .col ul { padding-left: 26px; }
+  .col li { font-size: 22px; margin-bottom: 8px; }
+  .card p { max-width: 1400px; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; align-items: start; margin: 0 0 18px; }
+  ol.steps .n {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--dark); color: #fff; font-weight: 900; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps h3 { margin-top: 2px; }
+  ol.steps p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  th { color: var(--dark); font-weight: 900; font-size: 22px; background: var(--teal-tint); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 16px; }
+  .three .col { padding-bottom: 14px; }
+  .three .col p { font-size: 22px; }
+  .note { background: var(--teal-tint); border-radius: 12px; padding: 16px 22px 4px; margin: 0 0 16px; }
+  .note.person { background: var(--amber-tint); border-left: 10px solid var(--amber); }
+  .eng { border: 3px dashed var(--muted); border-radius: 14px; padding: 20px 28px 8px; background: var(--soft); }
+  .eng p, .eng li { font-size: 22px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; background: #E6ECEC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 21px; background: var(--soft); border-radius: 10px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 0 0 28px; }
+  .tile { background: var(--page); border: 2px solid var(--line); border-top: 10px solid var(--teal); border-radius: 14px; padding: 20px 26px 10px; }
+  .tile h2 { font-size: 30px; }
+  .tile p { font-size: 22px; }
+  footer { color: var(--muted); font-size: 20px; padding: 6px 2px 0; }
+  footer p { font-size: 20px; }
+  @media (max-width: 900px) {
+    body { font-size: 19px; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    p, li, th, td { font-size: 19px; }
+    .lead { font-size: 25px; }
+    .pair, .three, .cards { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 14px 40px; }
+    header.mast, .card, nav.toc { padding: 20px 20px 12px; }
+    ol.steps li { grid-template-columns: 56px 1fr; }
+    ol.steps .n { width: 48px; height: 48px; font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); }
+    .card, header.mast { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast" id="top">
+  <p class="brand"><span>Mech</span><span class="os">OS</span><span class="by">Mechanical Rock UK</span></p>
+  <p class="eyebrow">Start here</p>
+  <h1>What MechOS is</h1>
+  <p class="lead">MechOS helps you decide what to build, agree what right looks like, check it before it goes live and see whether it was worth it.</p>
+  <p class="state"><span class="chip">Method used outside; our layer not yet used on a client</span> The method underneath has been in real use outside Mechanical Rock. The layer Mechanical Rock adds on top has not yet run on a client engagement.</p>
+</header>
+<section class="card" id="watch"><p class="eyebrow">Watch</p><p>Prefer to watch? <a href="video/what-mechos-is.mp4">Play the short video of this page</a>. It has captions and is silent. The words are also in a <a href="video/what-mechos-is.vtt">captions file</a>.</p></section>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#two-layers">Above the line and below it</a></li><li><a href="#handshake">How the two layers meet</a></li><li><a href="#engagement">How it runs: three steps</a></li><li><a href="#who">Who it is for, and who it is not</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#proof">Where it stands today</a></li><li><a href="#cost">What it costs to run</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
+<section class="card" id="problem"><p class="eyebrow">The problem</p><h2>Why you would want it</h2><p>Agents make it easy to look productive while being wrong. A draft arrives fast, reads well and quotes a number that nobody can trace.</p><p>You still answer for the result. A sponsor, an auditor or a risk committee will ask three things: who approved this, what was checked, and what happens when it is wrong.</p><p>MechOS is built so that those three questions have answers you can show.</p></section><section class="card" id="two-layers"><p class="eyebrow">Two layers</p><h2>Above the line and below it</h2><p>Two groups of people work on any piece of software. One group decides what it is for and whether it is worth having. The other group builds it. MechOS sits with the first group. An engineering workflow sits with the second.</p><table><thead><tr><th>Question</th><th>Above the line: MechOS</th><th>Below the line: the engineering workflow</th></tr></thead><tbody><tr><td>What problem, and for whom?</td><td>Decides</td><td>Receives the answer</td></tr><tr><td>How will we know it worked?</td><td>Sets the metric and the counter-metric</td><td>Reports against them</td></tr><tr><td>What does right look like?</td><td>Agrees examples in plain words</td><td>Turns them into tests</td></tr><tr><td>How is it built?</td><td>Stays out</td><td>Decides</td></tr><tr><td>Is it ready to go live?</td><td>The accountable person says yes or no</td><td>Audits the release and gives its evidence</td></tr><tr><td>Keep, change or stop?</td><td>Decides</td><td>Supplies the weekly measure</td></tr></tbody></table><div class="note"><p>A <strong>counter-metric</strong> is the thing that must not get worse while the metric gets better. Faster checkout is not a win if refunds double.</p></div></section><section class="card" id="handshake"><p class="eyebrow">The handshake</p><h2>How the two layers meet</h2><p>The two layers meet at a short handshake. Your intent goes down on one page: the brief, the metric, the counter-metric and the agreed examples.</p><p>A weekly measure comes back up. You add the business reading that the engineers cannot see.</p><div class="note person"><p>Today a person passes that information across. Software does not yet connect the two layers.</p></div></section><section class="card" id="engagement"><p class="eyebrow">The engagement shape</p><h2>How it runs: three steps</h2><div class="three"><div class="col"><h3>1. Assess and agree</h3><p>We look at how you work today and measure it. Then we agree what right looks like.</p><p><strong>You sign:</strong> the brief, the baseline and the agreed examples.</p></div><div class="col"><h3>2. Embed and build</h3><p>Our engineers join your team and build. Once a week the owner reads the metric and counter-metric and says keep, change or stop.</p><p><strong>You sign:</strong> the go-live decision.</p></div><div class="col"><h3>3. Leave it running</h3><p>Your team runs the week and a release while we watch. Then we hand over and step back.</p><p><strong>You sign:</strong> the runbook.</p></div></div><p>A step ends only when the next one could start without us. If a step is not finished, we say so and stay in it, or stop. At the end you keep one pack that holds the report, the brief, the baseline, the examples, the decision record, the weekly measures and the runbook.</p></section><section class="card" id="who"><p class="eyebrow">Who it is for</p><h2>Who it is for, and who it is not</h2><div class="pair"><div class="col"><h3>MechOS is for</h3><ul><li>A sponsor who wants proof of value.</li><li>A product or business owner who wants a decision on one page and examples agreed before anything is built.</li><li>A founder in a Labs engagement who wants a small test of an idea.</li><li>The person accountable for something going live, who wants an independent check and a record of who said yes.</li></ul></div><div class="col amber"><h3>MechOS is not for</h3><ul><li>An engineering team that wants a build workflow. It has its own, and MechOS sits above it.</li><li>Anyone who wants a product to install and leave. It is a way of working, written down so people can follow it and check it.</li><li>Anyone who wants an AI safety certification. It is engineering assurance, not a certificate.</li><li>Anyone who expects agents to send, publish or change systems on their own. A person decides.</li></ul></div></div></section><section class="card" id="get"><p class="eyebrow">What you get</p><h2>What you get and keep</h2><div class="pair"><div class="col"><h3>You get</h3><ul><li>A written problem, with one metric that should move and one counter-metric that must not get worse.</li><li>A baseline: today's position, with a source and a date beside the value, or the words not measured.</li><li>Examples of right behaviour, agreed in plain words before anything is built.</li><li>An independent check before go-live, ending in a signed decision.</li><li>A weekly read of the metric and counter-metric.</li></ul></div><div class="col"><h3>You keep</h3><ul><li>The brief, the baseline and the agreed examples.</li><li>The decision records and the weekly measures.</li><li>The runbook and the MechOS parts you chose to install.</li><li>Your own engineering workflow, unchanged.</li><li>One pack that lists what is there and what is missing.</li></ul></div></div></section><section class="card" id="proof"><p class="eyebrow">Where it stands</p><h2>Where it stands today</h2><div class="pair"><div class="col"><h3>Shown so far</h3><ul><li>The kernel method underneath, which is six stages and four rules, has been in real use outside Mechanical Rock by technical and non-technical staff.</li><li>The offerings on the other pages in this set work on invented data. The pages say which have also been reviewed by a second model.</li><li>The go-live gate was run on two pieces of our own work. Both came back as a no-go, with named conditions.</li></ul></div><div class="col amber"><h3>Not shown yet</h3><ul><li>The MechOS layer has not run on a client engagement.</li><li>The handshake between the two layers has not been run from end to end.</li><li>Software does not connect the two layers. A person passes the information across.</li><li>Cycle time, cost per change and escaped defects are not measured. They need a first recorded run.</li></ul></div></div></section><section class="card" id="cost"><p class="eyebrow">What it costs to run</p><h2>What it costs to run</h2><p>The offers are still being written up and priced, so this page does not quote a price.</p><p>Runs are read back against their receipts. Where a run kept nothing about spend, we say not recorded and do not estimate.</p><p>A cost guard is agreed before work on a change starts, and a line of spend has a named owner and a cap.</p></section><section class="card" id="decide"><p class="eyebrow">Your part</p><h2>What you would decide or sign</h2><table><thead><tr><th>Who</th><th>What they decide or sign</th></tr></thead><tbody><tr><td>The sponsor</td><td>The metric and the counter-metric, and the weekly keep, change or stop.</td></tr><tr><td>The product or business owner</td><td>The brief and the agreed examples.</td></tr><tr><td>The accountable person</td><td>The go-live decision: go, go with conditions or no-go.</td></tr><tr><td>The sponsor again</td><td>The runbook and the leave-behind pack, and whether a prototype is ready to become a product.</td></tr></tbody></table></section><section class="card" id="engineers"><p class="eyebrow">For your engineers</p><h2>For your engineers</h2><div class="eng"><p>MechOS does not replace an engineering workflow. It hands one four things, and asks for one weekly measure back.</p><p>The files sit in the private MechOS repository. Ask Mechanical Rock for a walkthrough, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p></div></section>
+<footer id="footer">
+  <p>Mechanical Rock UK. MechOS. The examples on this page use invented people, firms and data. <a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a>.</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BDD simulation | MechOS explainers</title>
+<meta name="description" content="Before anything is built, you agree in plain words what right looks like, including a case where the right answer is no.">
+<style>
+  :root {
+    --ink: #1F1D1E;
+    --muted: #4A4A4C;
+    --page: #FFFFFF;
+    --soft: #F3F5F5;
+    --line: #C9D3D3;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-dark: #8A4B00;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 36px 48px 64px; }
+  a { color: var(--dark); }
+  a:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0 0 14px; }
+  h1 { font-size: 64px; font-weight: 900; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 26px; margin-bottom: 6px; }
+  p, li { font-size: 24px; }
+  p { margin: 0 0 14px; }
+  .brand { margin: 0 0 18px; font-size: 30px; font-weight: 900; letter-spacing: 0.01em; }
+  .brand .os { color: var(--amber-dark); }
+  .brand .by { font-size: 20px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.mast, .card, nav.toc {
+    background: var(--page);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 44px 24px;
+    margin: 0 0 28px;
+  }
+  header.mast { border-left: 14px solid var(--teal); padding-bottom: 28px; }
+  .lead { font-size: 34px; line-height: 1.35; font-weight: 700; margin: 8px 0 20px; max-width: 1300px; }
+  .state { font-size: 24px; margin: 0; }
+  .chip {
+    display: inline-block;
+    background: var(--amber-tint);
+    color: var(--amber-dark);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-weight: 900;
+    font-size: 22px;
+    margin-right: 10px;
+  }
+  nav.toc { padding: 18px 44px 10px; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav.toc li { font-size: 22px; margin: 0 0 8px; }
+  ul, ol { margin: 0 0 16px; padding-left: 30px; }
+  li { margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 16px; }
+  .col { border-top: 10px solid var(--teal); background: var(--teal-tint); border-radius: 12px; padding: 18px 26px 8px; }
+  .col.amber { border-top-color: var(--amber); background: var(--amber-tint); }
+  .col h3 { font-size: 26px; }
+  .col ul { padding-left: 26px; }
+  .col li { font-size: 22px; margin-bottom: 8px; }
+  .card p { max-width: 1400px; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; align-items: start; margin: 0 0 18px; }
+  ol.steps .n {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--dark); color: #fff; font-weight: 900; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps h3 { margin-top: 2px; }
+  ol.steps p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  th { color: var(--dark); font-weight: 900; font-size: 22px; background: var(--teal-tint); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 16px; }
+  .three .col { padding-bottom: 14px; }
+  .three .col p { font-size: 22px; }
+  .note { background: var(--teal-tint); border-radius: 12px; padding: 16px 22px 4px; margin: 0 0 16px; }
+  .note.person { background: var(--amber-tint); border-left: 10px solid var(--amber); }
+  .eng { border: 3px dashed var(--muted); border-radius: 14px; padding: 20px 28px 8px; background: var(--soft); }
+  .eng p, .eng li { font-size: 22px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; background: #E6ECEC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 21px; background: var(--soft); border-radius: 10px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 0 0 28px; }
+  .tile { background: var(--page); border: 2px solid var(--line); border-top: 10px solid var(--teal); border-radius: 14px; padding: 20px 26px 10px; }
+  .tile h2 { font-size: 30px; }
+  .tile p { font-size: 22px; }
+  footer { color: var(--muted); font-size: 20px; padding: 6px 2px 0; }
+  footer p { font-size: 20px; }
+  @media (max-width: 900px) {
+    body { font-size: 19px; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    p, li, th, td { font-size: 19px; }
+    .lead { font-size: 25px; }
+    .pair, .three, .cards { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 14px 40px; }
+    header.mast, .card, nav.toc { padding: 20px 20px 12px; }
+    ol.steps li { grid-template-columns: 56px 1fr; }
+    ol.steps .n { width: 48px; height: 48px; font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); }
+    .card, header.mast { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast" id="top">
+  <p class="brand"><span>Mech</span><span class="os">OS</span><span class="by">Mechanical Rock UK</span></p>
+  <p class="eyebrow">Hypothesise</p>
+  <h1>BDD simulation</h1>
+  <p class="lead">Before anything is built, you agree in plain words what right looks like, including a case where the right answer is no.</p>
+  <p class="state"><span class="chip">Works and has been independently reviewed; not yet used on a client</span> It runs end to end on an invented pay station that does not give change. The people, rules and prices are invented. It has not been used on a client.</p>
+</header>
+<section class="card" id="watch"><p class="eyebrow">Watch</p><p>Prefer to watch? <a href="video/bdd-simulation.mp4">Play the short video of this page</a>. It has captions and is silent. The words are also in a <a href="video/bdd-simulation.vtt">captions file</a>.</p></section>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#how">How it runs, in five steps</a></li><li><a href="#proof">Where it stands today</a></li><li><a href="#cost">What it costs to run</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
+<section class="card" id="problem"><p class="eyebrow">The problem</p><h2>Why you would want it</h2><p>An agent given a vague request fills the gaps with a polished guess. People then disagree about whether the result is right.</p><p>Examples of done, written before the work starts, leave less room to guess. Anyone can check the result against the same examples.</p><p>Behaviour-driven development is the habit of writing those examples first. MechOS adds a second model and a named person who accepts.</p></section><section class="card" id="get"><p class="eyebrow">What you get</p><h2>What you get and keep</h2><div class="pair"><div class="col"><h3>You get</h3><ul><li>An acceptance card: one story, the rules, the examples in given, when, then form, and the open questions.</li><li>At least one case where the right result is to refuse, warn or stop. The pay station has fourteen of its twenty-eight.</li><li>A read-only review by a model from another provider, before the build.</li><li>A build that starts with the tests failing, then makes them pass without touching the examples.</li></ul></div><div class="col"><h3>You keep</h3><ul><li>The scenarios file, which is the specification, the tests and the demo script in one.</li><li>The acceptance card and the review.</li><li>The pattern, so your team can copy it on its own stories.</li></ul></div></div></section><section class="card" id="how"><p class="eyebrow">How it runs</p><h2>How it runs, in five steps</h2><ol class="steps"><li><span class="n" aria-hidden="true">1</span><div><h3>The owner asks</h3><p>Here, for a pay station that does not give change. Only the owner can accept the result.</p></div></li><li><span class="n" aria-hidden="true">2</span><div><h3>A model writes the acceptance card</h3><p>It maps the rules and the examples, and lists the open questions. The owner agrees the card before the build.</p></div></li><li><span class="n" aria-hidden="true">3</span><div><h3>A second model reviews it, read-only</h3><p>In the worked example it found 23 issues. One was a wrong sum, and another was a cap rule that contradicted itself.</p></div></li><li><span class="n" aria-hidden="true">4</span><div><h3>A third model builds it test-first</h3><p>The 28 tests fail before the engine exists. Then it writes the engine until they pass, without touching the examples.</p></div></li><li><span class="n" aria-hidden="true">5</span><div><h3>Read back, then accept</h3><p>The lead checks that the examples are unchanged and runs the tests itself. Passing the checks is not acceptance. Only a person can accept.</p></div></li></ol><div class="note"><p>Want the full method? Read the <a href="../simulation/mechos-bdd-written-explainer.html">longer written walkthrough</a>, or open the <a href="../simulation/pay-station-prototype.html">working pay station</a> and press the buttons.</p></div></section><section class="card" id="proof"><p class="eyebrow">Where it stands</p><h2>Where it stands today</h2><div class="pair"><div class="col"><h3>Shown so far</h3><ul><li>The 28 scenarios pass in the recorded run.</li><li>A second model reviewed the acceptance card read-only before the build.</li><li>A read-only security review covered the source and found nothing secret, nothing that calls out to the network and nothing real.</li><li>Three models from three providers did one job apiece, and the build was proved in a recorded run.</li></ul></div><div class="col amber"><h3>Not shown yet</h3><ul><li>It has not been used on a client.</li><li>The rules and prices are invented. A public specification for such a pay station was not found.</li><li>Nobody has yet listened to the whole voiceover for quality and pace.</li><li>The story card with a hidden instruction was written separately, and is tested on the AI security page, not here.</li><li>A person must still accept the result. Passing is not acceptance.</li></ul></div></div></section><section class="card" id="cost"><p class="eyebrow">What it costs to run</p><h2>What it costs to run</h2><p>Usage was recorded in tokens and plan allowance, so a money cost is incomplete. We do not give a total cost, and we do not estimate one.</p><p>The spend report lists the successful Codex build at 69,250 tokens. The Grok review used a small share of its plan allowance, and its money cost is not recorded. Usage for Claude's lead work was not recorded. Tokens and allowance are not money, so we do not convert them.</p><p>The reviewer ran for 430 seconds and the successful build for 144 seconds. A client run should keep usage and money per run from the start.</p></section><section class="card" id="decide"><p class="eyebrow">Your part</p><h2>What you would decide or sign</h2><table><thead><tr><th>Who</th><th>What they decide or sign</th></tr></thead><tbody><tr><td>The owner</td><td>Agrees the acceptance card before the build, and answers the open questions.</td></tr><tr><td>The owner</td><td>Accepts the result. Only a person can.</td></tr><tr><td>Your data owner</td><td>Agrees which model providers may see your own stories, before you use them.</td></tr></tbody></table></section><section class="card" id="engineers"><p class="eyebrow">For your engineers</p><h2>For your engineers</h2><div class="eng"><p>The files sit in the private MechOS repository. Ask Mechanical Rock for a walkthrough, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p></div></section>
+<footer id="footer">
+  <p>Mechanical Rock UK. MechOS. The examples on this page use invented people, firms and data. <a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a>.</p>
+</footer>
+</div>
+</body>
+</html>

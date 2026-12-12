@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>End-to-end demo | MechOS explainers</title>
+<meta name="description" content="You watch one invented engagement go from a meeting to a tested prototype, a go-live decision, before and after measures and a leave-behind pack.">
+<style>
+  :root {
+    --ink: #1F1D1E;
+    --muted: #4A4A4C;
+    --page: #FFFFFF;
+    --soft: #F3F5F5;
+    --line: #C9D3D3;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-dark: #8A4B00;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 36px 48px 64px; }
+  a { color: var(--dark); }
+  a:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0 0 14px; }
+  h1 { font-size: 64px; font-weight: 900; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 26px; margin-bottom: 6px; }
+  p, li { font-size: 24px; }
+  p { margin: 0 0 14px; }
+  .brand { margin: 0 0 18px; font-size: 30px; font-weight: 900; letter-spacing: 0.01em; }
+  .brand .os { color: var(--amber-dark); }
+  .brand .by { font-size: 20px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.mast, .card, nav.toc {
+    background: var(--page);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 44px 24px;
+    margin: 0 0 28px;
+  }
+  header.mast { border-left: 14px solid var(--teal); padding-bottom: 28px; }
+  .lead { font-size: 34px; line-height: 1.35; font-weight: 700; margin: 8px 0 20px; max-width: 1300px; }
+  .state { font-size: 24px; margin: 0; }
+  .chip {
+    display: inline-block;
+    background: var(--amber-tint);
+    color: var(--amber-dark);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-weight: 900;
+    font-size: 22px;
+    margin-right: 10px;
+  }
+  nav.toc { padding: 18px 44px 10px; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav.toc li { font-size: 22px; margin: 0 0 8px; }
+  ul, ol { margin: 0 0 16px; padding-left: 30px; }
+  li { margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 16px; }
+  .col { border-top: 10px solid var(--teal); background: var(--teal-tint); border-radius: 12px; padding: 18px 26px 8px; }
+  .col.amber { border-top-color: var(--amber); background: var(--amber-tint); }
+  .col h3 { font-size: 26px; }
+  .col ul { padding-left: 26px; }
+  .col li { font-size: 22px; margin-bottom: 8px; }
+  .card p { max-width: 1400px; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; align-items: start; margin: 0 0 18px; }
+  ol.steps .n {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--dark); color: #fff; font-weight: 900; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps h3 { margin-top: 2px; }
+  ol.steps p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  th { color: var(--dark); font-weight: 900; font-size: 22px; background: var(--teal-tint); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 16px; }
+  .three .col { padding-bottom: 14px; }
+  .three .col p { font-size: 22px; }
+  .note { background: var(--teal-tint); border-radius: 12px; padding: 16px 22px 4px; margin: 0 0 16px; }
+  .note.person { background: var(--amber-tint); border-left: 10px solid var(--amber); }
+  .eng { border: 3px dashed var(--muted); border-radius: 14px; padding: 20px 28px 8px; background: var(--soft); }
+  .eng p, .eng li { font-size: 22px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; background: #E6ECEC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 21px; background: var(--soft); border-radius: 10px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 0 0 28px; }
+  .tile { background: var(--page); border: 2px solid var(--line); border-top: 10px solid var(--teal); border-radius: 14px; padding: 20px 26px 10px; }
+  .tile h2 { font-size: 30px; }
+  .tile p { font-size: 22px; }
+  footer { color: var(--muted); font-size: 20px; padding: 6px 2px 0; }
+  footer p { font-size: 20px; }
+  @media (max-width: 900px) {
+    body { font-size: 19px; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    p, li, th, td { font-size: 19px; }
+    .lead { font-size: 25px; }
+    .pair, .three, .cards { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 14px 40px; }
+    header.mast, .card, nav.toc { padding: 20px 20px 12px; }
+    ol.steps li { grid-template-columns: 56px 1fr; }
+    ol.steps .n { width: 48px; height: 48px; font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); }
+    .card, header.mast { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast" id="top">
+  <p class="brand"><span>Mech</span><span class="os">OS</span><span class="by">Mechanical Rock UK</span></p>
+  <p class="eyebrow">Whole engagement</p>
+  <h1>End-to-end demo</h1>
+  <p class="lead">You watch one invented engagement go from a meeting to a tested prototype, a go-live decision, before and after measures and a leave-behind pack. Allow about ten minutes as a planning allowance. Nobody has timed it yet.</p>
+  <p class="state"><span class="chip">Works and has been independently reviewed; invented engagement only</span> One command runs it. The retailer, the people, the meeting and the numbers are invented. A client has yet to use MechOS.</p>
+</header>
+<section class="card" id="watch"><p class="eyebrow">Watch</p><p>Prefer to watch? <a href="video/end-to-end-demo.mp4">Play the short video of this page</a>. It has captions and is silent. The words are also in a <a href="video/end-to-end-demo.vtt">captions file</a>.</p></section>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#how">How it runs, in five steps</a></li><li><a href="#stops">The gates stop the run, and say why</a></li><li><a href="#proof">Where it stands today</a></li><li><a href="#cost">What it costs to run</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
+<section class="card" id="problem"><p class="eyebrow">The problem</p><h2>Why you would want it</h2><p>Reading about a method is not the same as watching it stop when it should.</p><p>A shop wants its returns handled the same way in its branches. Managers disagree, and nobody writes down how often one is called.</p><p>The demo follows that one piece of work through to something a team could keep.</p></section><section class="card" id="get"><p class="eyebrow">What you get</p><h2>What you get and keep</h2><div class="pair"><div class="col"><h3>You get</h3><ul><li>A meeting turned into a brief, agreed examples and the open questions, ending at an owner's yes.</li><li>A prototype whose tests fail on an empty version, then pass.</li><li>A go-live gate that says no-go on the builder's word, then go with conditions once shown.</li><li>Delivery measures before and after, with the two business measures marked not measured.</li><li>A spend record and a leave-behind pack that lists what is there and what is missing.</li></ul></div><div class="col"><h3>You keep</h3><ul><li>One dated folder, with a summary to open first.</li><li>The artefacts the run wrote, with the checks that passed.</li><li>A kept run with real models, to read without running anything.</li></ul></div></div></section><section class="card" id="how"><p class="eyebrow">How it runs</p><h2>How it runs, in five steps</h2><ol class="steps"><li><span class="n" aria-hidden="true">1</span><div><h3>The meeting becomes agreed examples</h3><p>Model seats write the brief, the rules and the examples. A rule quotes the words it came from, and the run stops if the quote was not said. Then it waits for the owner.</p></div></li><li><span class="n" aria-hidden="true">2</span><div><h3>Build and test</h3><p>The examples must fail against an empty prototype, then pass. A test with different facts from its agreed example stops the build.</p></div></li><li><span class="n" aria-hidden="true">3</span><div><h3>The go-live gate</h3><p>The gate says no-go on the builder's word. On the second visit it passes lines only where an exhibit is named.</p></div></li><li><span class="n" aria-hidden="true">4</span><div><h3>Before and after, and spend</h3><p>The Delivery Signal Scan reads two invented histories. The model calls are recorded with their cost and a named owner.</p></div></li><li><span class="n" aria-hidden="true">5</span><div><h3>The leave-behind pack</h3><p>It says what is complete and what is not. Here, two of its eight items are not produced by this demo.</p></div></li></ol></section><section class="card" id="stops"><p class="eyebrow">When it stops</p><h2>The gates stop the run, and say why</h2><table><thead><tr><th>Step</th><th>It stops when</th></tr></thead><tbody><tr><td>Agree</td><td>A quote was not said, a rule lacks an example, or the owner has not accepted.</td></tr><tr><td>Build</td><td>An example lacks a test, an answer is left open, or the tests pass against nothing.</td></tr><tr><td>Go-live</td><td>It does not refuse the first visit, or a required line is open on the second.</td></tr><tr><td>Measure</td><td>A history cannot be measured.</td></tr><tr><td>Spend</td><td>A cap is passed or a cost is unknown.</td></tr><tr><td>Pack</td><td>An item is blank, unsigned or changed since it was signed.</td></tr></tbody></table></section><section class="card" id="proof"><p class="eyebrow">Where it stands</p><h2>Where it stands today</h2><div class="pair"><div class="col"><h3>Shown so far</h3><ul><li>The steps run and stop when they should. The command with scripted replies does not call a model.</li><li>Three runs with real models were made on the same invented meeting. The first two stopped, for real reasons. The third passed the gates with 25 examples and 25 tests.</li><li>It has been independently reviewed, and the review's findings were fixed or recorded.</li></ul></div><div class="col amber"><h3>Not shown yet</h3><ul><li>It has not run on a client, or on a real meeting of ours.</li><li>The returns rules are invented. Nobody has checked them against consumer law.</li><li>In the demo, the program gives the invented owner's yes at once. In real work you read the examples and say yes or no.</li><li>The second go-live visit rests on made-up exhibits. The step shows how the gate behaves. It says nothing about whether this returns desk is safe.</li><li>The gates check form and grounding. They do not check that a rule is right.</li><li>A real model can stop where another run passes. So a live showing should use the scripted command.</li></ul></div></div></section><section class="card" id="cost"><p class="eyebrow">What it costs to run</p><h2>What it costs to run</h2><p>The scripted run costs nothing. The model replies are written in advance.</p><p>The three real runs cost 1.57 USD together, at list price. The third cost 0.73 USD. That is not a bill.</p><p>A real run is capped at 5 USD, and it uses your own plan or money.</p></section><section class="card" id="decide"><p class="eyebrow">Your part</p><h2>What you would decide or sign</h2><table><thead><tr><th>Who</th><th>What they decide or sign</th></tr></thead><tbody><tr><td>You, watching</td><td>Whether to see it live with the scripted command, which is safe, or with real models, which can stop.</td></tr><tr><td>In the story, the owner</td><td>The brief and the agreed examples.</td></tr><tr><td>In the story, the accountable person</td><td>The go-live decision.</td></tr><tr><td>In the story, the sponsor</td><td>The baseline, and the runbook.</td></tr></tbody></table></section><section class="card" id="engineers"><p class="eyebrow">For your engineers</p><h2>For your engineers</h2><div class="eng"><p>The files sit in the private MechOS repository. Ask Mechanical Rock for a walkthrough, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p></div></section>
+<footer id="footer">
+  <p>Mechanical Rock UK. MechOS. The examples on this page use invented people, firms and data. <a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a>.</p>
+</footer>
+</div>
+</body>
+</html>

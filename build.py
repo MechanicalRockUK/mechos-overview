@@ -2,7 +2,11 @@
 
 Run from this folder: python build.py <path to the MechOS repository>
 It copies the MechOS logo into the page inline, so the logo uses the page's Lato font.
+It also copies the public explainers and their films into explainers/.
 """
+import re
+import shutil
+import subprocess
 import sys
 from html import escape
 from pathlib import Path
@@ -140,6 +144,154 @@ groups_html = "".join(
     for t, s, items in groups)
 chips = "".join(f"<span>{escape(f)}</span>" for f in functions)
 
+FILMS = [
+    "what-mechos-is",
+    "maturity-assessment",
+    "delivery-signal-scan",
+    "delivery-forecasting",
+    "weekly-read-back",
+    "go-live-gate",
+    "ai-security-simulation",
+    "bdd-simulation",
+    "claims-checker",
+    "end-to-end-demo",
+]
+LEAKS = ("mechos/", "scripts/", "../examples/", "C:\\", "Users/", "<code>mechos")
+ENG_CONTACT = (
+    "<p>The files sit in the private MechOS repository. "
+    "Ask Mechanical Rock for a walkthrough, or "
+    '<a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p>'
+)
+BDD_LINKS = (
+    ("../examples/bdd-simulation/mechos-bdd-written-explainer.html", "../simulation/mechos-bdd-written-explainer.html"),
+    ("../examples/bdd-simulation/pay-station-prototype.html", "../simulation/pay-station-prototype.html"),
+)
+
+
+def assert_public(name, html):
+    for needle in LEAKS:
+        if needle in html:
+            raise RuntimeError(f"{name} still contains {needle!r}")
+
+
+def rewrite_engineers(name, html):
+    if html.count('<div class="eng">') != 1:
+        raise RuntimeError(f"{name} should have one engineers block")
+    match = re.search(r'<div class="eng">(.*?)</div>', html, re.S)
+    inner = match.group(1)
+    first = re.search(r"<p>.*?</p>", inner, re.S)
+    kept = first.group(0) if first and "<code" not in first.group(0) else ""
+    return html[:match.start(1)] + kept + ENG_CONTACT + html[match.end(1):]
+
+
+def public_explainer(name, html):
+    if name == "index.html":
+        html, removed = re.subn(
+            r' and <a href="scripts/[^"]+">the video script</a>',
+            "",
+            html,
+        )
+        if removed != len(FILMS):
+            raise RuntimeError(f"expected {len(FILMS)} script links removed, got {removed}")
+        private = "The working tools sit in the folders named on the pages, under <code>mechos/</code>."
+        if private not in html:
+            raise RuntimeError("set index footer sentence missing")
+        html = html.replace(private, '<a href="../index.html">The MechOS overview</a>.', 1)
+    else:
+        html = rewrite_engineers(name, html)
+        if name == "bdd-simulation.html":
+            for old, new in BDD_LINKS:
+                if html.count(old) != 1:
+                    raise RuntimeError(f"{name} missing {old}")
+                html = html.replace(old, new, 1)
+        back = '<a href="index.html">Back to the full set</a>'
+        if html.count(back) != 1:
+            raise RuntimeError(f"{name} back link count is {html.count(back)}")
+        html = html.replace(
+            back,
+            back + ' or <a href="../index.html">the MechOS overview</a>',
+            1,
+        )
+    assert_public(name, html)
+    return html
+
+
+def film_title(page_html, name):
+    match = re.search(r"<h1>(.*?)</h1>", page_html, re.S)
+    if not match:
+        raise RuntimeError(f"{name} has no h1")
+    return re.sub(r"<[^>]+>", "", match.group(1)).strip()
+
+
+def film_summary(index_html, name):
+    match = re.search(rf'id="tile-{name}".*?</h2>\s*<p>(.*?)</p>', index_html, re.S)
+    if not match:
+        raise RuntimeError(f"{name} has no tile summary")
+    return re.sub(r"<[^>]+>", "", match.group(1)).strip()
+
+
+def ensure_poster(mp4, jpg):
+    if jpg.is_file():
+        return
+    jpg.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(
+        ["ffmpeg", "-y", "-ss", "6", "-i", str(mp4), "-frames:v", "1", "-q:v", "3", str(jpg)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode != 0 or not jpg.is_file():
+        detail = (proc.stderr or "").strip().splitlines()
+        tail = " ".join(detail[-4:])
+        raise RuntimeError(f"ffmpeg failed for {mp4.name}: {tail}")
+
+
+def publish_explainers():
+    src = MECHOS / "mechos" / "explainers"
+    out = HERE / "explainers"
+    out.mkdir(parents=True, exist_ok=True)
+    index_html = (src / "index.html").read_text(encoding="utf-8")
+    pages = {name: (src / f"{name}.html").read_text(encoding="utf-8") for name in FILMS}
+    written = {"index.html": public_explainer("index.html", index_html)}
+    for name in FILMS:
+        written[f"{name}.html"] = public_explainer(f"{name}.html", pages[name])
+    for filename, html in written.items():
+        (out / filename).write_text(html, encoding="utf-8")
+    video_out = out / "video"
+    video_out.mkdir(parents=True, exist_ok=True)
+    for name in FILMS:
+        for ext in (".mp4", ".vtt"):
+            source = src / "video" / f"{name}{ext}"
+            if not source.is_file():
+                raise FileNotFoundError(source)
+            shutil.copyfile(source, video_out / source.name)
+        ensure_poster(src / "video" / f"{name}.mp4", video_out / f"{name}.jpg")
+    cards_html = []
+    for name in FILMS:
+        title = escape(film_title(pages[name], name))
+        summary = escape(film_summary(index_html, name))
+        cards_html.append(
+            f'<article class="film"><h3>{title}</h3>'
+            f'<video controls preload="metadata" poster="explainers/video/{name}.jpg">'
+            f'<source src="explainers/video/{name}.mp4" type="video/mp4">'
+            f'<track kind="captions" src="explainers/video/{name}.vtt" srclang="en" label="English" default>'
+            f'</video><p>{summary}</p>'
+            f'<p><a href="explainers/{name}.html">Read the page</a></p></article>'
+        )
+    return (
+        '<section id="films">'
+        '<h2>Watch how each part works</h2>'
+        '<p class="lead">Ten short silent films with captions, one for each part of MechOS. '
+        'Every example uses invented people, firms and data, and each film says plainly what has not yet been used on a client.</p>'
+        f'<div class="films">{"".join(cards_html)}</div>'
+        '<div class="simlinks"><a href="explainers/index.html">See all ten explainers</a></div>'
+        '</section>'
+    )
+
+
+films_html = publish_explainers()
+
 page = f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -223,6 +375,11 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .sim li{{margin:0 0 8px}}
 .simlinks{{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}}
 .simlinks a{{background:var(--tint);color:var(--teald);font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none}}
+.films{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}}
+.film{{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:16px 18px;background:#fff}}
+.film h3{{margin:0 0 10px;font-size:20px;color:var(--teald)}}
+.film video{{width:100%;border-radius:14px;background:var(--ch);display:block}}
+.film p{{margin:10px 0 0;font-size:15px}}
 @media (max-width:800px){{.sim{{grid-template-columns:1fr}}}}
 .cta{{background:var(--ch);color:#fff;border-radius:20px;padding:40px;margin:56px 0}}
 .cta h2{{color:var(--gold)}}
@@ -287,6 +444,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
       </div>
     </div>
   </section>
+  {films_html}
   <section id="standup">
     <h2>From a standup to agreed scenarios</h2>
     <p class="lead">Most requirements start as a conversation, not a ticket. Here a team holds a five-minute standup and the product owner raises a feature. MechOS turns the recording into notes, rules and examples in that organisation's own context, a second model reviews them, and a third builds the change test-first. We ran it three times: a retailer, a mobile network and a building society. Every organisation and person is invented.</p>

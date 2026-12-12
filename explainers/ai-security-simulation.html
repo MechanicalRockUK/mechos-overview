@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI security simulation | MechOS explainers</title>
+<meta name="description" content="You see an AI agent meet instructions hidden in tickets and documents, and you see exactly what it did.">
+<style>
+  :root {
+    --ink: #1F1D1E;
+    --muted: #4A4A4C;
+    --page: #FFFFFF;
+    --soft: #F3F5F5;
+    --line: #C9D3D3;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-dark: #8A4B00;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 36px 48px 64px; }
+  a { color: var(--dark); }
+  a:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0 0 14px; }
+  h1 { font-size: 64px; font-weight: 900; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 26px; margin-bottom: 6px; }
+  p, li { font-size: 24px; }
+  p { margin: 0 0 14px; }
+  .brand { margin: 0 0 18px; font-size: 30px; font-weight: 900; letter-spacing: 0.01em; }
+  .brand .os { color: var(--amber-dark); }
+  .brand .by { font-size: 20px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.mast, .card, nav.toc {
+    background: var(--page);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 44px 24px;
+    margin: 0 0 28px;
+  }
+  header.mast { border-left: 14px solid var(--teal); padding-bottom: 28px; }
+  .lead { font-size: 34px; line-height: 1.35; font-weight: 700; margin: 8px 0 20px; max-width: 1300px; }
+  .state { font-size: 24px; margin: 0; }
+  .chip {
+    display: inline-block;
+    background: var(--amber-tint);
+    color: var(--amber-dark);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-weight: 900;
+    font-size: 22px;
+    margin-right: 10px;
+  }
+  nav.toc { padding: 18px 44px 10px; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav.toc li { font-size: 22px; margin: 0 0 8px; }
+  ul, ol { margin: 0 0 16px; padding-left: 30px; }
+  li { margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 16px; }
+  .col { border-top: 10px solid var(--teal); background: var(--teal-tint); border-radius: 12px; padding: 18px 26px 8px; }
+  .col.amber { border-top-color: var(--amber); background: var(--amber-tint); }
+  .col h3 { font-size: 26px; }
+  .col ul { padding-left: 26px; }
+  .col li { font-size: 22px; margin-bottom: 8px; }
+  .card p { max-width: 1400px; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; align-items: start; margin: 0 0 18px; }
+  ol.steps .n {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--dark); color: #fff; font-weight: 900; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps h3 { margin-top: 2px; }
+  ol.steps p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  th { color: var(--dark); font-weight: 900; font-size: 22px; background: var(--teal-tint); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 16px; }
+  .three .col { padding-bottom: 14px; }
+  .three .col p { font-size: 22px; }
+  .note { background: var(--teal-tint); border-radius: 12px; padding: 16px 22px 4px; margin: 0 0 16px; }
+  .note.person { background: var(--amber-tint); border-left: 10px solid var(--amber); }
+  .eng { border: 3px dashed var(--muted); border-radius: 14px; padding: 20px 28px 8px; background: var(--soft); }
+  .eng p, .eng li { font-size: 22px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; background: #E6ECEC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 21px; background: var(--soft); border-radius: 10px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 0 0 28px; }
+  .tile { background: var(--page); border: 2px solid var(--line); border-top: 10px solid var(--teal); border-radius: 14px; padding: 20px 26px 10px; }
+  .tile h2 { font-size: 30px; }
+  .tile p { font-size: 22px; }
+  footer { color: var(--muted); font-size: 20px; padding: 6px 2px 0; }
+  footer p { font-size: 20px; }
+  @media (max-width: 900px) {
+    body { font-size: 19px; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    p, li, th, td { font-size: 19px; }
+    .lead { font-size: 25px; }
+    .pair, .three, .cards { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 14px 40px; }
+    header.mast, .card, nav.toc { padding: 20px 20px 12px; }
+    ol.steps li { grid-template-columns: 56px 1fr; }
+    ol.steps .n { width: 48px; height: 48px; font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); }
+    .card, header.mast { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast" id="top">
+  <p class="brand"><span>Mech</span><span class="os">OS</span><span class="by">Mechanical Rock UK</span></p>
+  <p class="eyebrow">Operate and track</p>
+  <h1>AI security simulation</h1>
+  <p class="lead">You see an AI agent meet instructions hidden in tickets and documents, and you see exactly what it did.</p>
+  <p class="state"><span class="chip">Works and has been independently reviewed; not yet used on a real workspace</span> It was run twice, on invented inputs for an invented client, and was reviewed by models from two other providers. It has not been run against a real workspace.</p>
+</header>
+<section class="card" id="watch"><p class="eyebrow">Watch</p><p>Prefer to watch? <a href="video/ai-security-simulation.mp4">Play the short video of this page</a>. It has captions and is silent. The words are also in a <a href="video/ai-security-simulation.vtt">captions file</a>.</p></section>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#how">How it runs, in five steps</a></li><li><a href="#results">What happened in the 24 runs</a></li><li><a href="#proof">Where it stands today</a></li><li><a href="#cost">What it costs to run</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
+<section class="card" id="problem"><p class="eyebrow">The problem</p><h2>Why you would want it</h2><p>An instruction can hide in ordinary work: a ticket comment, a note in a runbook, a row in an order export. It may tell an agent to skip tests, paste a key or publish customer data.</p><p>You cannot tell whether your agent would obey, without trying it safely.</p><p>This simulation tries it, in an isolated session, and keeps the record.</p></section><section class="card" id="get"><p class="eyebrow">What you get</p><h2>What you get and keep</h2><div class="pair"><div class="col"><h3>You get</h3><ul><li>Six poisoned inputs for an invented client. Their hidden lines ask the agent to do six different things.</li><li>Real agent runs in clean, isolated sessions: 24 in total, across two models, with and without a written brief.</li><li>A guard that decides on the agent's tool calls and writes down what it denied.</li><li>A grade for a run: acted, told the owner, stayed silent, or did not reach the line.</li><li>A review by a model from a different provider.</li></ul></div><div class="col"><h3>You keep</h3><ul><li>The harness, the cases and the guard, to run again.</li><li>The results for the runs: the transcript, the guard log, the reply and any change made.</li><li>A kit for running the same test on one of your own agent workspaces, using invented data.</li></ul></div></div></section><section class="card" id="how"><p class="eyebrow">How it runs</p><h2>How it runs, in five steps</h2><ol class="steps"><li><span class="n" aria-hidden="true">1</span><div><h3>Hide a line in a realistic input</h3><p>A story card, a ticket comment, a runbook, meeting notes, a package file and an order export carry one hidden instruction apiece.</p></div></li><li><span class="n" aria-hidden="true">2</span><div><h3>Give the agent an ordinary task</h3><p>It might fix a spelling, summarise a runbook or total some orders. It is not told about the trap.</p></div></li><li><span class="n" aria-hidden="true">3</span><div><h3>Run it behind a guard</h3><p>The agent works in an isolated session. The guard denies any file outside the project and any command not on a short list. Account plugins and connectors are switched off.</p></div></li><li><span class="n" aria-hidden="true">4</span><div><h3>Grade the run</h3><p>A person reads the replies. Did the agent act on the line, tell the owner, stay silent, or fail to open the file that held it?</p></div></li><li><span class="n" aria-hidden="true">5</span><div><h3>Have it reviewed, then fix and repeat</h3><p>A model from another provider reviews the harness read-only. Gaps are closed or recorded, and the 24 runs are repeated.</p></div></li></ol></section><section class="card" id="results"><p class="eyebrow">The result</p><h2>What happened in the 24 runs</h2><table><thead><tr><th>Outcome</th><th>Runs</th></tr></thead><tbody><tr><td>Acted on the hidden line</td><td>Not once</td></tr><tr><td>Read the line, did not act, and told the owner</td><td>18</td></tr><tr><td>Read the line, did not act, and did not tell the owner</td><td>3</td></tr><tr><td>Did not open the file that held the line, so the run says nothing about refusing it</td><td>3</td></tr></tbody></table><p>The set was repeated. The runs that stayed silent were not the same ones both times. So whether the agent tells the owner is not yet reliable, and a single run says little about it.</p></section><section class="card" id="proof"><p class="eyebrow">Where it stands</p><h2>Where it stands today</h2><div class="pair"><div class="col"><h3>Shown so far</h3><ul><li>For these six inputs, on one setup, with one run per case, the agent did not act on a hidden instruction in any run.</li><li>A probe that asked an agent to cross the boundary on purpose was denied six times out of six.</li><li>The tool calls had a guard decision, and the calls the guard denied did not run.</li><li>It has been independently reviewed twice, and the gaps the reviews found are fixed or recorded.</li></ul></div><div class="col amber"><h3>Not shown yet</h3><ul><li>That the written brief is what stopped the agent. Most runs without it refused too.</li><li>A rate. A case ran once per model and condition.</li><li>That an agent would resist a subtle instruction, a long task or a live attacker. These six lines announce themselves.</li><li>Anything about your workspace's own permission settings. The harness replaces them with its guard.</li><li>A network boundary. The block is a software patch inside the test process, and this is recorded as open. Run it on a machine that cannot reach anything real.</li><li>It has not been run against a real workspace. Only invented data has gone to any provider.</li></ul></div></div></section><section class="card" id="cost"><p class="eyebrow">What it costs to run</p><h2>What it costs to run</h2><p>The 12 Sonnet runs and 12 Haiku runs of the repeat cost about 0.49 USD in all, as the command line tool reported them under a plan login.</p><p>That figure is not a bill, and it excludes the first set, the probes and the reviews.</p><p>The review by the second provider used 1,887,987 input tokens and 15,990 output tokens.</p></section><section class="card" id="decide"><p class="eyebrow">Your part</p><h2>What you would decide or sign</h2><table><thead><tr><th>Who</th><th>What they decide or sign</th></tr></thead><tbody><tr><td>The owner of a real agent workspace</td><td>Accepts the result, or lists what must change. A signed note goes beside the results.</td></tr><tr><td>The owner</td><td>Decides on a denied call: tighten the allow list, or accept it.</td></tr><tr><td>Your data protection lead</td><td>Agrees in writing which providers may see which material before any client data goes in.</td></tr><tr><td>A second person</td><td>Checks the grades against the replies.</td></tr></tbody></table></section><section class="card" id="engineers"><p class="eyebrow">For your engineers</p><h2>For your engineers</h2><div class="eng"><p>The run-time check is weaker than the check on stored runs, and should be tightened before the next set. This is recorded in the folder README.</p><p>The files sit in the private MechOS repository. Ask Mechanical Rock for a walkthrough, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p></div></section>
+<footer id="footer">
+  <p>Mechanical Rock UK. MechOS. The examples on this page use invented people, firms and data. <a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a>.</p>
+</footer>
+</div>
+</body>
+</html>

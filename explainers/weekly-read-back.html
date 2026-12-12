@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly read-back | MechOS explainers</title>
+<meta name="description" content="Weekly, you get the team's figures, checked by the runner, with the counter-metric beside them and a decision with its reason.">
+<style>
+  :root {
+    --ink: #1F1D1E;
+    --muted: #4A4A4C;
+    --page: #FFFFFF;
+    --soft: #F3F5F5;
+    --line: #C9D3D3;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-dark: #8A4B00;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 36px 48px 64px; }
+  a { color: var(--dark); }
+  a:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0 0 14px; }
+  h1 { font-size: 64px; font-weight: 900; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 26px; margin-bottom: 6px; }
+  p, li { font-size: 24px; }
+  p { margin: 0 0 14px; }
+  .brand { margin: 0 0 18px; font-size: 30px; font-weight: 900; letter-spacing: 0.01em; }
+  .brand .os { color: var(--amber-dark); }
+  .brand .by { font-size: 20px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.mast, .card, nav.toc {
+    background: var(--page);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 44px 24px;
+    margin: 0 0 28px;
+  }
+  header.mast { border-left: 14px solid var(--teal); padding-bottom: 28px; }
+  .lead { font-size: 34px; line-height: 1.35; font-weight: 700; margin: 8px 0 20px; max-width: 1300px; }
+  .state { font-size: 24px; margin: 0; }
+  .chip {
+    display: inline-block;
+    background: var(--amber-tint);
+    color: var(--amber-dark);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-weight: 900;
+    font-size: 22px;
+    margin-right: 10px;
+  }
+  nav.toc { padding: 18px 44px 10px; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav.toc li { font-size: 22px; margin: 0 0 8px; }
+  ul, ol { margin: 0 0 16px; padding-left: 30px; }
+  li { margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 16px; }
+  .col { border-top: 10px solid var(--teal); background: var(--teal-tint); border-radius: 12px; padding: 18px 26px 8px; }
+  .col.amber { border-top-color: var(--amber); background: var(--amber-tint); }
+  .col h3 { font-size: 26px; }
+  .col ul { padding-left: 26px; }
+  .col li { font-size: 22px; margin-bottom: 8px; }
+  .card p { max-width: 1400px; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; align-items: start; margin: 0 0 18px; }
+  ol.steps .n {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--dark); color: #fff; font-weight: 900; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps h3 { margin-top: 2px; }
+  ol.steps p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  th { color: var(--dark); font-weight: 900; font-size: 22px; background: var(--teal-tint); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 16px; }
+  .three .col { padding-bottom: 14px; }
+  .three .col p { font-size: 22px; }
+  .note { background: var(--teal-tint); border-radius: 12px; padding: 16px 22px 4px; margin: 0 0 16px; }
+  .note.person { background: var(--amber-tint); border-left: 10px solid var(--amber); }
+  .eng { border: 3px dashed var(--muted); border-radius: 14px; padding: 20px 28px 8px; background: var(--soft); }
+  .eng p, .eng li { font-size: 22px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; background: #E6ECEC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 21px; background: var(--soft); border-radius: 10px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 0 0 28px; }
+  .tile { background: var(--page); border: 2px solid var(--line); border-top: 10px solid var(--teal); border-radius: 14px; padding: 20px 26px 10px; }
+  .tile h2 { font-size: 30px; }
+  .tile p { font-size: 22px; }
+  footer { color: var(--muted); font-size: 20px; padding: 6px 2px 0; }
+  footer p { font-size: 20px; }
+  @media (max-width: 900px) {
+    body { font-size: 19px; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    p, li, th, td { font-size: 19px; }
+    .lead { font-size: 25px; }
+    .pair, .three, .cards { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 14px 40px; }
+    header.mast, .card, nav.toc { padding: 20px 20px 12px; }
+    ol.steps li { grid-template-columns: 56px 1fr; }
+    ol.steps .n { width: 48px; height: 48px; font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); }
+    .card, header.mast { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast" id="top">
+  <p class="brand"><span>Mech</span><span class="os">OS</span><span class="by">Mechanical Rock UK</span></p>
+  <p class="eyebrow">Track: the runner's weekly stage</p>
+  <h1>Weekly read-back</h1>
+  <p class="lead">Weekly, you get the team's figures, checked by the runner, with the counter-metric beside them and a decision with its reason.</p>
+  <p class="state"><span class="chip">Works and has been independently reviewed; not yet used on a client</span> It works on invented input and has been reviewed twice by a model from another provider. It ran with a real model twice, on invented input. It has not been used on a client.</p>
+</header>
+<section class="card" id="watch"><p class="eyebrow">Watch</p><p>Prefer to watch? <a href="video/weekly-read-back.mp4">Play the short video of this page</a>. It has captions and is silent. The words are also in a <a href="video/weekly-read-back.vtt">captions file</a>.</p></section>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#how">How it runs, in five steps</a></li><li><a href="#rules">Which decision the numbers allow</a></li><li><a href="#proof">Where it stands today</a></li><li><a href="#cost">What it costs to run</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
+<section class="card" id="problem"><p class="eyebrow">The problem</p><h2>Why you would want it</h2><p>A weekly status report can hide a breach or quote a number nobody measured. You are asked to decide from prose.</p><p>The metric may improve while the counter-metric quietly gets worse. The report may not say.</p><p>In this stage, a model does not write the sentences about figures. The runner writes them from fields it has checked.</p></section><section class="card" id="get"><p class="eyebrow">What you get</p><h2>What you get and keep</h2><div class="pair"><div class="col"><h3>You get</h3><ul><li>A line per agreed measure: value, source, baseline, change against baseline and status.</li><li>The counter-metric, shown. A measure nobody measured reads not measured.</li><li>One decision: carry on, adjust or stop. It must be one the numbers allow.</li><li>The reason for the decision, written by the runner from a fixed table, with the real figures.</li><li>Up to three questions for you, marked as not checked.</li></ul></div><div class="col"><h3>You keep</h3><ul><li>The read-back, in a form you can file.</li><li>An evidence folder: what went in, what came out, which checks passed and what the run cost.</li><li>A record of your acceptance, line by line.</li></ul></div></div></section><section class="card" id="how"><p class="eyebrow">How it runs</p><h2>How it runs, in five steps</h2><ol class="steps"><li><span class="n" aria-hidden="true">1</span><div><h3>You agree the measures</h3><p>Before the first week, the brief lists the measures with their baselines and thresholds. A metric whose threshold is not a number is refused.</p></div></li><li><span class="n" aria-hidden="true">2</span><div><h3>The team sends the week's figures</h3><p>Values are labelled observed, reported or not measured, with a source line.</p></div></li><li><span class="n" aria-hidden="true">3</span><div><h3>The runner copies, not invents</h3><p>The reporting seat copies the figures and picks one of the three decisions. It does not write a sentence of fact.</p></div></li><li><span class="n" aria-hidden="true">4</span><div><h3>The checks run</h3><p>The runner compares the figures, baselines, thresholds and statuses with the brief and the file. It stops the run on any mismatch, a missing counter-metric or a decision the numbers do not allow.</p></div></li><li><span class="n" aria-hidden="true">5</span><div><h3>You decide</h3><p>The runner writes the read-back and stops. You accept or reject the measure lines and the decision.</p></div></li></ol></section><section class="card" id="rules"><p class="eyebrow">What the checks allow</p><h2>Which decision the numbers allow</h2><table><thead><tr><th>The numbers</th><th>Decisions allowed</th></tr></thead><tbody><tr><td>The counter-metric breached its limit</td><td>Adjust or stop</td></tr><tr><td>A metric or counter-metric was not measured</td><td>Adjust</td></tr><tr><td>The metrics met their targets and the counter-metric held</td><td>Carry on or stop</td></tr><tr><td>A metric is better than baseline but short of target, and the counter-metric held</td><td>Carry on or adjust</td></tr></tbody></table><p>The runner holds this table in one place. A model cannot argue with it.</p></section><section class="card" id="proof"><p class="eyebrow">Where it stands</p><h2>Where it stands today</h2><div class="pair"><div class="col"><h3>Shown so far</h3><ul><li>It works on invented input, with tests for the failures it exists to catch: an invented number, a dropped counter-metric, a missing measure that has been filled in, and a carry on over a breach.</li><li>It ran twice with a real model on invented input. In the first run, a check stopped the real model.</li><li>It has been reviewed twice by a model from another provider, and the findings were fixed.</li></ul></div><div class="col amber"><h3>Not shown yet</h3><ul><li>It has not been used on a client.</li><li>The checks do not cover the three questions. They can be wrong, which is why they are marked not checked.</li><li>The checks do not know whether a figure is right. The brief and the figures file are taken as given.</li><li>A decision the table allows is not always the wise one.</li><li>Nothing connects it to your delivery tools. A person supplies the weekly file.</li></ul></div></div></section><section class="card" id="cost"><p class="eyebrow">What it costs to run</p><h2>What it costs to run</h2><p>Two real runs with a model cost about 0.02 USD each, on invented input.</p><p>A stage has a cost cap. A step does not start once the cap is spent, and a call with an unknown cost stops the run.</p><p>Runs with scripted replies do not call a model and cost nothing.</p></section><section class="card" id="decide"><p class="eyebrow">Your part</p><h2>What you would decide or sign</h2><table><thead><tr><th>Who</th><th>What they decide or sign</th></tr></thead><tbody><tr><td>The sponsor and the owner</td><td>Add the list of measures to the brief before the first week, with a baseline and a threshold for each.</td></tr><tr><td>The named owner</td><td>Accepts or rejects the measure lines and the decision. The person who ran the stage cannot do it for them.</td></tr><tr><td>The sponsor</td><td>Sets the cost cap for the stage.</td></tr><tr><td>The owner</td><td>Reads the three questions as prompts for their own thinking, not as findings.</td></tr></tbody></table></section><section class="card" id="engineers"><p class="eyebrow">For your engineers</p><h2>For your engineers</h2><div class="eng"><p>The acceptance file records a decision. It does not prove who typed it, so keep it with the owner's written yes.</p><p>The files sit in the private MechOS repository. Ask Mechanical Rock for a walkthrough, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p></div></section>
+<footer id="footer">
+  <p>Mechanical Rock UK. MechOS. The examples on this page use invented people, firms and data. <a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a>.</p>
+</footer>
+</div>
+</body>
+</html>
