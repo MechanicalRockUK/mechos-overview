@@ -175,6 +175,7 @@ FILMS = [
     "claims-checker",
     "end-to-end-demo",
 ]
+PAGES_ONLY = ["ai-spend"]
 LEAKS = ("mechos/", "scripts/", "../examples/", "C:\\", "Users/", "<code>mechos")
 ENG_CONTACT = (
     "<p>The files sit in the private MechOS repository. "
@@ -275,9 +276,9 @@ def publish_explainers():
     out = HERE / "explainers"
     out.mkdir(parents=True, exist_ok=True)
     index_html = (src / "index.html").read_text(encoding="utf-8")
-    pages = {name: (src / f"{name}.html").read_text(encoding="utf-8") for name in FILMS}
+    pages = {name: (src / f"{name}.html").read_text(encoding="utf-8") for name in FILMS + PAGES_ONLY}
     written = {"index.html": public_explainer("index.html", index_html)}
-    for name in FILMS:
+    for name in FILMS + PAGES_ONLY:
         written[f"{name}.html"] = public_explainer(f"{name}.html", pages[name])
     for filename, html in written.items():
         (out / filename).write_text(html, encoding="utf-8")
@@ -308,7 +309,7 @@ def publish_explainers():
         '<p class="lead">Ten short silent films with captions, one for each part of MechOS. '
         'The people, firms and data in the examples are invented. Each film\'s page says what has run, and on what.</p>'
         f'<div class="films">{"".join(cards_html)}</div>'
-        '<div class="simlinks"><a href="explainers/index.html">See all ten explainers</a></div>'
+        '<div class="simlinks"><a href="explainers/index.html">See all eleven explainers</a></div>'
         '</section>'
     )
 
