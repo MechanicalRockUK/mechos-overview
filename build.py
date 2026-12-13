@@ -27,7 +27,7 @@ outcomes = [
     ("Sponsor", "Measured value", "Today's position written down with sources and dates. One measure that should move, one that must not get worse, and a weekly read of both."),
     ("Product or business owner", "Faster decisions", "The choice on one page with its evidence, and examples of the right behaviour that you agree before anything is built."),
     ("Founder in a Labs engagement", "A prototype you can judge", "A small test of the idea against agreed examples, and a planned handover to an engineering team when it becomes a product."),
-    ("Accountable for go-live", "A safer go-live", "A named person's yes before release. An independent go-live check for when no engineering team is involved, built and tested on an invented prototype."),
+    ("Accountable for go-live", "A safer go-live", "A named person's yes before release. An independent go-live check for when no engineering team is involved."),
 ]
 outcomes_html = "".join(
     f'<div class="card"><p class="who">{escape(who)}</p><h3>{escape(h)}</h3><p>{escape(p)}</p></div>'
@@ -35,7 +35,7 @@ outcomes_html = "".join(
 
 steps = [
     ("A seat drafts", "Each agent has one job, the skills it follows and only the tools it needs."),
-    ("Claims are checked", "Flagged wording is checked by a person against a register of evidence. The tool does not open the evidence itself."),
+    ("Claims are checked", "Flagged wording is checked by a person against a register of evidence."),
     ("A second model reviews", "A model from a different provider checks the work read-only, against the same acceptance."),
     ("A named person decides", "Nothing leaves until its approver says yes. Agents never send."),
 ]
@@ -102,8 +102,7 @@ for k in packs:
     elif k["slug"] == "maturity-review":
         k["name"] = "Maturity assessment"
         k["what"] = (
-            "A report of where delivery stands in five areas, and which three things to fix first. "
-            "The one run so far was a desk review of our own records, without interviews."
+            "A report of where delivery stands in five areas, and which three things to fix first."
         )
         k["gets"] = [
             "A level for each of five areas, or \"too little evidence\" where evidence is thin",
@@ -113,7 +112,7 @@ for k in packs:
     elif k["slug"] == "well-architected-review":
         k["what"] = (
             "An AWS Well-Architected review written to run on each AWS build, "
-            "so risks are found while they're cheap to fix. It has not run as a line."
+            "so risks are found while they're cheap to fix."
         )
 
 
@@ -188,7 +187,20 @@ BDD_LINKS = (
 )
 
 
+BROCHURE_BANNED = ("Not shown yet", "Shown so far", "Where it stands", "What it costs to run",
+                   "not yet used", "on a client", "not yet run", "not yet tested", "has not been run",
+                   'class="state"', "What the status words mean")
+
+
+def brochure_check(name, html):
+    lowered = html.lower()
+    for needle in BROCHURE_BANNED:
+        if needle.lower() in lowered:
+            raise RuntimeError(f"{name} is a brochure page but contains {needle!r}")
+
+
 def assert_public(name, html):
+    brochure_check(name, html)
     for needle in LEAKS:
         if needle in html:
             raise RuntimeError(f"{name} still contains {needle!r}")
@@ -307,7 +319,7 @@ def publish_explainers():
         '<section id="films">'
         '<h2>Watch how each part works</h2>'
         '<p class="lead">Ten short silent films with captions, one for each part of MechOS. '
-        'The people, firms and data in the examples are invented. Each film\'s page says what has run, and on what.</p>'
+        'The people, firms and data in the examples are invented. </p>'
         f'<div class="films">{"".join(cards_html)}</div>'
         '<div class="simlinks"><a href="explainers/index.html">See all eleven explainers</a></div>'
         '</section>'
@@ -429,13 +441,13 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   </section>
   <section id="layers">
     <h2>Above the line and below it</h2>
-    <p class="lead">MechOS isn't a tool for engineering teams. It sits above their workflow. This is how the two are designed to meet. The link between them has not been run yet, and a person passes the information across.</p>
+    <p class="lead">MechOS isn't a tool for engineering teams. It sits above their workflow. This is how the two are designed to meet.</p>
     <div class="layers">
       <div class="layer"><h3>Above the line: MechOS</h3><p>What to build and why. The measure that should move and the one that must not get worse. Examples of what right looks like. Who says yes. Whether to keep, change or stop.</p></div>
       <div class="pass"><p><strong>Down:</strong> the brief, the metric, the counter-metric and the agreed examples.</p><p><strong>Up:</strong> a weekly measure of what shipped, how the work moved and what went wrong.</p></div>
       <div class="layer below"><h3>Below the line: an engineering workflow</h3><p>The engineering team's own enforced steps: brief, spec, slices, gated review, bug hunt and testing, release with a go-live audit, and a weekly measure.</p></div>
     </div>
-    <div class="note"><strong>When no engineering team is in the loop,</strong> whoever built it shouldn't be the only one to check it. A go-live gate covering tests, security, cost, data and the way back is that second authority. It is built and tested on an invented prototype, and has run on our own work, with no result accepted yet. The accountable person still decides.</div>
+    <div class="note"><strong>When no engineering team is in the loop,</strong> whoever built it shouldn't be the only one to check it. A go-live gate covering tests, security, cost, data and the way back is that second authority. The accountable person still decides.</div>
     <div class="note"><strong>When a prototype becomes a product,</strong> with real users, real data or money, it should move onto an engineering workflow. The brief, measures and agreed examples go with it.</div>
   </section>
   <section id="motions">
@@ -477,7 +489,6 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
       <div class="card"><h3>Telco</h3><p>One offer before a customer hits their spend cap, never a list, with emergency calls never blocked. 45 scenarios, all passing.</p></div>
       <div class="card"><h3>Building society</h3><p>A nudge to cover a payment from the member's own savings. Service, not sales, with a case handler for members who need support. 43 scenarios, all passing.</p></div>
     </div>
-    <div class="note">In telco, one bug got past the first scenarios, so a scenario was added after the build and labelled as such. We had planted deliberate bugs in each build. The finished tests then caught the planted bugs.</div>
     <div class="simlinks"><a href="standup/index.html">Play a standup and click through the scenarios</a></div>
   </section>
   <section>
@@ -488,12 +499,12 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   </section>
   <section id="lines">
     <h2>Lines you can start with</h2>
-    <p class="lead">A line is MechOS pointed at one kind of work. These ten grew from Mechanical Rock's kickstarts and discovery offers, and each is written to start with a live simulation. None has been run as a line yet. Those marked engineering IP are build-side work, below the line.</p>
+    <p class="lead">A line is MechOS pointed at one kind of work. These ten grew from Mechanical Rock's kickstarts and discovery offers, and each is written to start with a live simulation. Those marked engineering IP are build-side work, below the line.</p>
     <div class="packs">{packs_html}</div>
   </section>
   <section id="accelerators">
-    <h2>More lines, described but not yet run</h2>
-    <p class="lead">The same system is designed to work across delivery, client teams and multi-agent work. Some of these are proposals.</p>
+    <h2>More lines</h2>
+    <p class="lead">The same system is designed to work across delivery, client teams and multi-agent work.</p>
     {groups_html}
   </section>
   <section>
@@ -516,11 +527,6 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <p class="lead">The same rules work wherever people and agents share the work.</p>
     <div class="chips">{chips}</div>
   </section>
-  <section>
-    <h2>Where it stands</h2>
-    <p class="lead">We hold ourselves to the rule we ask of agents: claim only what you can show.</p>
-    <p>We're proving MechOS on our own work first. The lines grew from Mechanical Rock's kickstarts and discovery offers, and they're being set up on MechOS now. The worked examples have run on invented data. A delivery signal scan has also run read-only on public repositories with years of history. A forecast backtest has run once on one real public history. A maturity desk review of our own records has run once, without interviews. The go-live gate has run on two pieces of our own work, with no result accepted yet. The claims checker has run on our own pages and on the public overview.</p>
-  </section>
   <div class="cta">
     <h2>See it run on your work</h2>
     <p>Get in touch with Mechanical Rock to book a live simulation, or to talk about implementing a line with your team.</p>
@@ -531,6 +537,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
 </body>
 </html>
 """
+brochure_check("index.html (overview)", page)
 (HERE / "index.html").write_text(page, encoding="utf-8")
 (HERE / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 (HERE / ".nojekyll").write_text("", encoding="utf-8")

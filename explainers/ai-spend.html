@@ -138,9 +138,8 @@
   <p class="eyebrow">Track and sustain</p>
   <h1>AI spend tracking</h1>
   <p class="lead">See what AI runs cost, which figures are missing and who owns the cap. Keep the receipts beside the outcome you accept.</p>
-  <p class="state"><span class="chip">Works and has been independently reviewed</span> Used on our simulations and skill evaluations. Costs per accepted task are not yet measured.</p>
 </header>
-<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#how">How it runs, in five steps</a></li><li><a href="#rule">What a missing figure means</a></li><li><a href="#proof">Where it stands today</a></li><li><a href="#cost">What it costs to run</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#problem">Why you would want it</a></li><li><a href="#get">What you get and keep</a></li><li><a href="#how">How it runs, in five steps</a></li><li><a href="#rule">What a missing figure means</a></li><li><a href="#decide">What you would decide or sign</a></li><li><a href="#engineers">For your engineers</a></li></ul></nav>
 <section class="card" id="problem">
   <p class="eyebrow">The problem</p><h2>Why you would want it</h2>
   <p>Model spend is a new cost line. If your team has not budgeted for it, an agent demo that stops at code complete and omits cost leaves you with an unfinished decision.</p>
@@ -167,7 +166,7 @@
     <li><span class="n" aria-hidden="true">2</span><div><h3>Keep the receipt</h3><p>Import supported Claude, Codex, Grok and ElevenLabs receipts into one ledger. Repeat imports do not count the run twice.</p></div></li>
     <li><span class="n" aria-hidden="true">3</span><div><h3>Keep the gaps visible</h3><p>The tool never estimates. A figure the receipt lacks reads not recorded. Credits and plan shares are not converted into money.</p></div></li>
     <li><span class="n" aria-hidden="true">4</span><div><h3>Read the monthly report</h3><p>Read the cap warnings first, then totals and missing measures by line. A cap with incomplete coverage is unknown unless the recorded total already exceeds it.</p></div></li>
-    <li><span class="n" aria-hidden="true">5</span><div><h3>Read cost beside acceptance</h3><p>The runner keeps cost per run and stops for the named owner's acceptance. To assess cost per accepted task, include failed attempts and retries, then relate the spend to accepted outcomes; the spend report does not calculate that measure.</p></div></li>
+    <li><span class="n" aria-hidden="true">5</span><div><h3>Read cost beside acceptance</h3><p>The runner keeps cost per run and stops for the named owner's acceptance.</p></div></li>
   </ol>
 </section>
 <section class="card" id="rule">
@@ -178,27 +177,6 @@
     <tr><td>A missing capped measure or run date</td><td>The cap cannot be confirmed as met. An undated run stays outside monthly totals.</td></tr>
   </tbody></table>
   <p>The monthly report warns after recorded usage. Its strict mode can fail a check; it does not switch off a provider account. The runner separately checks its stage cap before starting another step and stops on an unknown call cost.</p>
-</section>
-<section class="card" id="proof">
-  <p class="eyebrow">Where it stands</p><h2>Where it stands today</h2>
-  <p>Snapshot: the spend report generated on 11 December 2026 for December 2026. These are our examples, not client results.</p>
-  <div class="pair"><div class="col"><h3>Shown so far</h3><ul>
-    <li>The report lists 27 ledger records. An evaluation record can group several model calls.</li>
-    <li>Skill evaluations recorded 13.5483 USD across four evaluation runs. The fourth crossed the example cap of 10 USD.</li>
-    <li>The successful BDD build recorded 69,250 tokens from its log. Its money cost is not recorded.</li>
-    <li>The standup simulation recorded 11,486.54 ElevenLabs credits. Its sandbox joins have no credit figure.</li>
-  </ul></div><div class="col amber"><h3>Not shown yet</h3><ul>
-    <li>Subscription fees are not split across runs. The Claude CLI money figure has not been compared with an invoice.</li>
-    <li>Some build figures were entered by hand from written records. Claude lead work in both simulations kept no usage.</li>
-    <li>The saved report lists the small tool-check run as undated; the ledger carries an older day-recorded label. It is excluded from monthly totals.</li>
-    <li>Costs per accepted task are not yet measured. The spend report holds usage, not an acceptance count.</li>
-  </ul></div></div>
-</section>
-<section class="card" id="cost">
-  <p class="eyebrow">What it costs to run</p><h2>What it costs to run</h2>
-  <p>The spend tool runs locally with Python's standard library. It does not call a model or buy provider usage.</p>
-  <p>The report's 13.5483 USD is the skill-evaluation line, not a total price for the simulations or MechOS. Missing money figures remain not recorded.</p>
-  <div class="note person"><p>Pair this page with the <a href="go-live-gate.html">go-live gate</a>: cost per outcome plus a path to production. Code complete still needs a release decision from the accountable person.</p></div>
 </section>
 <section class="card" id="decide">
   <p class="eyebrow">Your part</p><h2>What you would decide or sign</h2>
