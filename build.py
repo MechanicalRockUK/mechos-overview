@@ -105,6 +105,11 @@ for k in packs:
             "A report of where delivery stands in five areas, and which three things to fix first. "
             "The one run so far was a desk review of our own records, without interviews."
         )
+        k["gets"] = [
+            "A level for each of five areas, or \"too little evidence\" where evidence is thin",
+            "Three moves to make first, with a named owner",
+            "A flag where two roles answered two or more levels apart",
+        ]
     elif k["slug"] == "well-architected-review":
         k["what"] = (
             "An AWS Well-Architected review written to run on each AWS build, "
