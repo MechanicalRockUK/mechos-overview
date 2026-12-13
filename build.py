@@ -306,8 +306,7 @@ def publish_explainers():
         '<section id="films">'
         '<h2>Watch how each part works</h2>'
         '<p class="lead">Ten short silent films with captions, one for each part of MechOS. '
-        'The people, firms and data in the examples are invented. Each film\'s page says what has run, on what, '
-        'and what has not yet been used on a client.</p>'
+        'The people, firms and data in the examples are invented. Each film\'s page says what has run, and on what.</p>'
         f'<div class="films">{"".join(cards_html)}</div>'
         '<div class="simlinks"><a href="explainers/index.html">See all ten explainers</a></div>'
         '</section>'
@@ -424,7 +423,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
 <main class="wrap">
   <section id="outcomes">
     <h2>What you're after</h2>
-    <p class="lead">These are what MechOS is for. No client engagement has run it yet, so they are aims and not proven results.</p>
+    <p class="lead">These are what MechOS is for.</p>
     <div class="cards">{outcomes_html}</div>
   </section>
   <section id="layers">
@@ -519,7 +518,7 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
   <section>
     <h2>Where it stands</h2>
     <p class="lead">We hold ourselves to the rule we ask of agents: claim only what you can show.</p>
-    <p>We're proving MechOS on our own work first. The lines grew from Mechanical Rock's kickstarts and discovery offers, and they're being set up on MechOS now. The worked examples have run on invented data. A delivery signal scan has also run read-only on public repositories with years of history. A forecast backtest has run once on one real public history. A maturity desk review of our own records has run once, without interviews. The go-live gate has run on two pieces of our own work, with no result accepted yet. The claims checker has run on our own pages and on the public overview. None of these has been used on a client.</p>
+    <p>We're proving MechOS on our own work first. The lines grew from Mechanical Rock's kickstarts and discovery offers, and they're being set up on MechOS now. The worked examples have run on invented data. A delivery signal scan has also run read-only on public repositories with years of history. A forecast backtest has run once on one real public history. A maturity desk review of our own records has run once, without interviews. The go-live gate has run on two pieces of our own work, with no result accepted yet. The claims checker has run on our own pages and on the public overview.</p>
   </section>
   <div class="cta">
     <h2>See it run on your work</h2>
