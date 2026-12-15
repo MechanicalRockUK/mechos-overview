@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery sizing and review | MechOS explainers</title>
+<style>
+  :root {
+    --ink: #1F1D1E;
+    --muted: #4A4A4C;
+    --page: #FFFFFF;
+    --soft: #F3F5F5;
+    --line: #C9D3D3;
+    --teal: #57B8BD;
+    --dark: #00645C;
+    --teal-tint: #E0F2F1;
+    --amber: #F2A93B;
+    --amber-dark: #8A4B00;
+    --amber-tint: #FBEBD6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--soft);
+    color: var(--ink);
+    font-family: Lato, "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 36px 48px 64px; }
+  a { color: var(--dark); }
+  a:focus { outline: 3px solid var(--dark); outline-offset: 2px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0 0 14px; }
+  h1 { font-size: 64px; font-weight: 900; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 26px; margin-bottom: 6px; }
+  p, li { font-size: 24px; }
+  p { margin: 0 0 14px; }
+  .brand { margin: 0 0 18px; font-size: 30px; font-weight: 900; letter-spacing: 0.01em; }
+  .brand .os { color: var(--amber-dark); }
+  .brand .by { font-size: 20px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  header.mast, .card, nav.toc {
+    background: var(--page);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 36px 44px 24px;
+    margin: 0 0 28px;
+  }
+  header.mast { border-left: 14px solid var(--teal); padding-bottom: 28px; }
+  .lead { font-size: 34px; line-height: 1.35; font-weight: 700; margin: 8px 0 20px; max-width: 1300px; }
+  .audience { font-size: 24px; margin: 0; }
+  .chip {
+    display: inline-block;
+    background: var(--amber-tint);
+    color: var(--amber-dark);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 4px 18px;
+    font-weight: 900;
+    font-size: 22px;
+    margin-right: 10px;
+  }
+  nav.toc { padding: 18px 44px 10px; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav.toc li { font-size: 22px; margin: 0 0 8px; }
+  ul, ol { margin: 0 0 16px; padding-left: 30px; }
+  li { margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 16px; }
+  .col { border-top: 10px solid var(--teal); background: var(--teal-tint); border-radius: 12px; padding: 18px 26px 8px; }
+  .col.amber { border-top-color: var(--amber); background: var(--amber-tint); }
+  .col h3 { font-size: 26px; }
+  .col ul { padding-left: 26px; }
+  .col li { font-size: 22px; margin-bottom: 8px; }
+  .card p { max-width: 1400px; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 12px; }
+  ol.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 20px; align-items: start; margin: 0 0 18px; }
+  ol.steps .n {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--dark); color: #fff; font-weight: 900; font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps h3 { margin-top: 2px; }
+  ol.steps p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 2px solid var(--line); font-size: 22px; }
+  th { color: var(--dark); font-weight: 900; font-size: 22px; background: var(--teal-tint); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 16px; }
+  .three .col { padding-bottom: 14px; }
+  .three .col p { font-size: 22px; }
+  .note { background: var(--teal-tint); border-radius: 12px; padding: 16px 22px 4px; margin: 0 0 16px; }
+  .note.person { background: var(--amber-tint); border-left: 10px solid var(--amber); }
+  .eng { border: 3px dashed var(--muted); border-radius: 14px; padding: 20px 28px 8px; background: var(--soft); }
+  .eng p, .eng li { font-size: 22px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; background: #E6ECEC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 21px; background: var(--soft); border-radius: 10px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 0 0 28px; }
+  .tile { background: var(--page); border: 2px solid var(--line); border-top: 10px solid var(--teal); border-radius: 14px; padding: 20px 26px 10px; }
+  .tile h2 { font-size: 30px; }
+  .tile p { font-size: 22px; }
+  footer { color: var(--muted); font-size: 20px; padding: 6px 2px 0; }
+  footer p { font-size: 20px; }
+  @media (max-width: 900px) {
+    body { font-size: 19px; }
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    p, li, th, td { font-size: 19px; }
+    .lead { font-size: 25px; }
+    .pair, .three, .cards { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 14px 40px; }
+    header.mast, .card, nav.toc { padding: 20px 20px 12px; }
+    ol.steps li { grid-template-columns: 56px 1fr; }
+    ol.steps .n { width: 48px; height: 48px; font-size: 24px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    a { color: var(--ink); }
+    .card, header.mast { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  video { display: block; width: min(100%, 960px); height: auto; aspect-ratio: 16 / 9; background: var(--ink); margin-bottom: 16px; }
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<main class="wrap">
+<header class="mast" id="top">
+  <p class="brand">Mech<span class="os">OS</span><span class="by">Mechanical Rock UK</span></p>
+  <h1>Delivery sizing and review</h1>
+  <p class="lead">Prove that a team can deliver more accepted work per human day at a lower full cost per change, while its quality and release controls hold.</p>
+  <p class="audience"><span class="chip">Delivery benchmark</span> For delivery leads, sponsors and receiving teams.</p>
+</header>
+<section class="card" id="watch">
+  <h2>Watch the walkthrough</h2>
+  <video controls preload="metadata" aria-label="Delivery sizing and review walkthrough">
+    <source src="video/delivery-sizing-and-review.mp4" type="video/mp4">
+  </video>
+  <p><a href="video/delivery-sizing-and-review.mp4">Open the captioned video</a>.</p>
+</section>
+<section class="card" id="problem">
+  <p class="eyebrow">Scope</p>
+  <h2>Choose a repeatable delivery task</h2>
+  <p>Take a genuine backlog, such as retiring the same deprecated API across several repositories. Group comparable changes and agree what counts as accepted. Use the same checks and release rules across the routes.</p>
+</section>
+<section class="card" id="get">
+  <p class="eyebrow">Embed</p>
+  <h2>Compare the delivery workflows</h2>
+  <p>Start with how the team delivers today. Test an assisted route on comparable work. Where the risk permits, test an agent-led route that escalates exceptions to people and retains accountable release approval.</p>
+</section>
+<section class="card" id="how">
+  <p class="eyebrow">Embed</p>
+  <h2>Agree what would make the move worthwhile</h2>
+  <p>Set the required improvement, quality limits and observation window before the pilot. Record the agreed scope, baseline and budget in Discovery. Repeat the comparison across batches.</p>
+</section>
+<section class="card" id="proof">
+  <p class="eyebrow">Build</p>
+  <h2>Measure accepted output and elapsed time</h2>
+  <p>Count accepted changes per human day, including specification, review, exceptions and rework. Track elapsed time from ready to accepted so waiting for a reviewer stays visible.</p>
+</section>
+<section class="card" id="cost">
+  <p class="eyebrow">Build</p>
+  <h2>Follow the full cost per accepted change</h2>
+  <p>Add human effort, model costs and infrastructure. Allocate setup and maintenance and include failed attempts and retries. Divide by accepted changes. Record missing costs before drawing a conclusion.</p>
+</section>
+<section class="card" id="decide">
+  <p class="eyebrow">Track</p>
+  <h2>Check quality before extending the pilot</h2>
+  <p>Compare escaped defects, rollbacks and interventions over the same window. Continue when the gains repeat and the quality limits hold. The owner records why they are continuing, changing, holding or stopping.</p>
+</section>
+<section class="card" id="engineers">
+  <p class="eyebrow">Equip</p>
+  <h2>Hand over a comparison the next lead can repeat</h2>
+  <p>Pass on the workload definition, acceptance checks, agreed limits and the actuals behind the decision. The receiving lead runs the next review using the engagement record.</p>
+  <p>Ask Mechanical Rock for a walkthrough of the dashboard, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p>
+</section>
+<footer><a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a></footer>
+</main>
+</body>
+</html>

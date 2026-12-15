@@ -147,8 +147,6 @@ motions_html = "".join(
     f'<div class="motion"><span class="num">{n}</span><h3>{escape(h)}</h3><p>{escape(t)}</p><span class="map">Mechanical Rock: {escape(m)}</span></div>'
     for n, h, t, m in motions)
 
-functions = ["Business and strategy", "Business analysis", "Requirements", "Product", "HR and people", "Operations"]
-
 
 def cards(items):
     return "".join(f'<div class="card"><h4>{escape(n)}</h4><p>{escape(d)}</p></div>' for n, d in items)
@@ -160,7 +158,6 @@ steps_html = "".join(
 groups_html = "".join(
     f'<section class="group"><h3>{escape(t)}</h3><p class="lead">{escape(s)}</p><div class="cards">{cards(items)}</div></section>'
     for t, s, items in groups)
-chips = "".join(f"<span>{escape(f)}</span>" for f in functions)
 
 FILMS = [
     "what-mechos-is",
@@ -175,6 +172,20 @@ FILMS = [
     "end-to-end-demo",
 ]
 PAGES_ONLY = ["ai-spend"]
+BENCHMARK = "delivery-sizing-and-review"
+# The benchmark page links to private files. Each link is removed or pointed at the public overview.
+BENCHMARK_EDITS = (
+    ('<a href="video/delivery-sizing-and-review.mp4">Open the captioned video</a> or <a href="scripts/delivery-sizing-and-review.md">read the script</a>.',
+     '<a href="video/delivery-sizing-and-review.mp4">Open the captioned video</a>.'),
+    ('  <p><a href="../engagement/delivery-review.html">Open the dashboard</a> and load the fictional example to practise the controls. Use your engagement records to measure delivery.</p>\n', ''),
+    ('<p><a href="../engagement/README.md#delivery-dashboard">Engagement instructions and dashboard</a> \u00b7 <a href="../ways-of-working.md#benchmark-an-ai-delivery-line">Ways of working</a></p>',
+     '<p>Ask Mechanical Rock for a walkthrough of the dashboard, or <a href="mailto:contact@mechanicalrock.io?subject=MechOS">get in touch</a>.</p>'),
+    # This line says who the page is for. It is not a status line, so it gets its own class.
+    ('<p class="state"><span class="chip">Delivery benchmark</span>', '<p class="audience"><span class="chip">Delivery benchmark</span>'),
+    ("  .state { font-size", "  .audience { font-size"),
+    ('<a href="index.html">MechOS explainer index</a>',
+     '<a href="index.html">Back to the full set</a> or <a href="../index.html">the MechOS overview</a>'),
+)
 LEAKS = ("mechos/", "scripts/", "../examples/", "C:\\", "Users/", "<code>mechos")
 ENG_CONTACT = (
     "<p>The files sit in the private MechOS repository. "
@@ -252,6 +263,18 @@ def public_explainer(name, html):
     return html
 
 
+def public_benchmark(html):
+    for old, new in BENCHMARK_EDITS:
+        if html.count(old) != 1:
+            raise RuntimeError(f"{BENCHMARK} expected one {old[:60]!r}, got {html.count(old)}")
+        html = html.replace(old, new, 1)
+    html = html.replace("</head>", '<meta name="robots" content="noindex">\n</head>', 1)
+    assert_public(f"{BENCHMARK}.html", html)
+    if 'href="../engagement' in html or ".md" in html:
+        raise RuntimeError(f"{BENCHMARK} still links to a private file")
+    return html
+
+
 def film_title(page_html, name):
     match = re.search(r"<h1>(.*?)</h1>", page_html, re.S)
     if not match:
@@ -292,11 +315,12 @@ def publish_explainers():
     written = {"index.html": public_explainer("index.html", index_html)}
     for name in FILMS + PAGES_ONLY:
         written[f"{name}.html"] = public_explainer(f"{name}.html", pages[name])
+    written[f"{BENCHMARK}.html"] = public_benchmark((src / f"{BENCHMARK}.html").read_text(encoding="utf-8"))
     for filename, html in written.items():
         (out / filename).write_text(html, encoding="utf-8")
     video_out = out / "video"
     video_out.mkdir(parents=True, exist_ok=True)
-    for name in FILMS:
+    for name in FILMS + [BENCHMARK]:
         for ext in (".mp4", ".vtt"):
             source = src / "video" / f"{name}{ext}"
             if not source.is_file():
@@ -321,12 +345,85 @@ def publish_explainers():
         '<p class="lead">Ten short silent films with captions, one for each part of MechOS. '
         'The people, firms and data in the examples are invented. </p>'
         f'<div class="films">{"".join(cards_html)}</div>'
-        '<div class="simlinks"><a href="explainers/index.html">See all eleven explainers</a></div>'
+        '<div class="simlinks"><a href="explainers/index.html">See all the explainers</a></div>'
         '</section>'
     )
 
 
 films_html = publish_explainers()
+
+STAGES = [
+    ("Scope", "Pick the work and measure how it runs today."),
+    ("Agree", "Settle the examples of a right answer first."),
+    ("Operate", "Agents prepare. A named person decides."),
+    ("Track", "Read the result and its counter-measure every week."),
+    ("Own", "Your team runs it and holds the decisions."),
+]
+
+# One row per department playbook in mechos/playbook/scope/. Finance comes first.
+DEPARTMENTS = [
+    ("Finance", "Close, reconcile and forecast with the evidence ready.", [
+        ["Hours spent preparing the close pack", "Reviewer minutes per reconciliation"],
+        ["Late invoices and missing schedules", "Part payments and timing differences"],
+        ["Close packs tied to the locked period", "Reconciliations with open items listed", "Supplier query replies that cite the invoice"],
+        ["Preparation time beside later corrections", "Forecasts read against actuals"],
+        ["A qualified accountant signs the accounts", "Payments stay with authorised people"],
+    ]),
+    ("HR and people", "Give people a quicker answer, and keep people decisions with people.", [
+        ["Time to prepare a job advert", "Time to answer a policy question"],
+        ["Equivalent applications treated alike", "Policy questions with one approved source"],
+        ["Job adverts from approved requirements", "Onboarding checklists and answers", "Policy answers that cite the section"],
+        ["Handling time beside corrected answers", "Cases that reach the right person"],
+        ["Recruiters decide who goes forward", "HR decides exceptions and entitlements"],
+    ]),
+    ("Sales and marketing", "Send sharper proposals with every claim checked.", [
+        ["Hours to prepare a proposal", "Time to research an account"],
+        ["What an accepted proposal contains", "Claims with a source behind them"],
+        ["Proposals and statements of work", "Account research with links and dates", "Campaign drafts from an approved brief"],
+        ["Preparation time beside rework", "Pipeline reports tied to the CRM"],
+        ["The account owner approves what goes out", "The sales director owns the forecast"],
+    ]),
+    ("Customer service and operations", "Answer sooner and spot the urgent case first.", [
+        ["Handling minutes per ticket", "Planner minutes per schedule"],
+        ["Routine, unclear and urgent requests", "Returns inside and outside policy"],
+        ["Ticket routing and suggested replies", "Answers that cite the current guide", "Schedules with exceptions shown"],
+        ["Handling time beside reopened tickets", "Service windows met"],
+        ["People approve every reply", "People decide refunds and complaints"],
+    ]),
+    ("Legal, risk and compliance", "Reach the judgement sooner, with the source beside it.", [
+        ["Reviewer minutes per agreement", "Hours to prepare an audit pack"],
+        ["Changed and missing clauses", "Policies that differ by country"],
+        ["Contract review against your playbook", "Audit evidence, indexed and dated", "First-draft NDAs from your template"],
+        ["Review time beside missed deviations", "Risk actions kept up to date"],
+        ["Counsel decides what a clause means", "Risk owners approve every rating"],
+    ]),
+]
+for dept, _, cells in DEPARTMENTS:
+    if len(cells) != len(STAGES) or not all(2 <= len(c) <= 3 for c in cells):
+        raise RuntimeError(f"{dept} needs two or three use cases in each of {len(STAGES)} stages")
+
+ROLLOUT = [
+    ("Agree the outcome", "One company outcome, a named sponsor and a clear boundary."),
+    ("Choose the first team", "A costly, repeatable problem with an owner who wants it solved. Finance is often a good place to start."),
+    ("Fund it in steps", "A cap for the programme and each wave. Money is released a step at a time."),
+    ("Run and read back", "One measure that should move, one that must hold, read every week beside the spend."),
+    ("Hand it over", "The team runs a full cycle on its own and its lead accepts ownership."),
+    ("Open the next wave", "The sponsor decides on the evidence, and the next team starts from what the last one learned."),
+]
+
+VALUE = [
+    ("Know where you start", "A baseline for each measure, with its source and date, agreed before the work begins.", "explainers/maturity-assessment.html", "See the maturity assessment"),
+    ("Benchmark the way you deliver", "Compare today's route with an assisted one on like-for-like work: accepted changes per person per day, full cost per accepted change, and quality held over the same window.", "explainers/delivery-sizing-and-review.html", "Read how the benchmark works"),
+    ("See what AI costs", "One ledger for model spend, with a named owner and a cap on every line, read beside the outcome you accepted.", "explainers/ai-spend.html", "Read about AI spend"),
+    ("Forecast with a range", "Delivery dates given as a range drawn from your own history, so you can plan around them.", "explainers/delivery-forecasting.html", "See forecasting"),
+    ("Read value every week", "The measure that should move beside the one that must hold, and a decision to keep, change or stop.", "explainers/weekly-read-back.html", "See the weekly read"),
+    ("Give the board one view", "Every department's outcome, spend against cap and latest decision on one page, with what needs attention first.", "company.html#board", "See the company view"),
+]
+value_html = "".join(
+    f'<div class="card"><h3>{escape(h)}</h3><p>{escape(t)}</p><p class="more"><a href="{href}">{escape(label)}</a></p></div>'
+    for h, t, href, label in VALUE)
+depts_html = "".join(
+    f'<div class="card"><h3>{escape(n)}</h3><p>{escape(t)}</p></div>' for n, t, _ in DEPARTMENTS)
 
 page = f"""<!doctype html>
 <html lang="en-GB">
@@ -417,6 +514,8 @@ h3{{font-size:24px;margin:0 0 4px;color:var(--teald)}}
 .film video{{width:100%;border-radius:14px;background:var(--ch);display:block}}
 .film p{{margin:10px 0 0;font-size:15px}}
 @media (max-width:800px){{.sim{{grid-template-columns:1fr}}}}
+.by3{{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}}
+.card .more{{margin-top:10px;font-weight:700}}
 .cta{{background:var(--ch);color:#fff;border-radius:20px;padding:40px;margin:56px 0}}
 .cta h2{{color:var(--gold)}}
 footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
@@ -454,6 +553,17 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <h2>Simulate, Implement, Run</h2>
     <p class="lead">Working with us runs in three motions. How long each takes depends on your work, not on a workshop agenda.</p>
     <div class="motions">{motions_html}</div>
+  </section>
+  <section id="company">
+    <h2>MechOS across the company</h2>
+    <p class="lead">Start with one department, then take what works to the next. Each has its own playbook, measures and named decisions.</p>
+    <div class="cards">{depts_html}</div>
+    <div class="simlinks"><a href="company.html">See use cases for every department and stage</a></div>
+  </section>
+  <section id="value">
+    <h2>Finance and value</h2>
+    <p class="lead">For the person who has to say what it cost and what it was worth.</p>
+    <div class="cards by3">{value_html}</div>
   </section>
   <section id="simulation">
     <h2>Watch a simulation</h2>
@@ -522,11 +632,6 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
     <p class="lead">Under the outcomes sit five parts. Every line of work uses all five.</p>
     <div class="parts">{parts_html}</div>
   </section>
-  <section>
-    <h2>Across the business</h2>
-    <p class="lead">The same rules work wherever people and agents share the work.</p>
-    <div class="chips">{chips}</div>
-  </section>
   <div class="cta">
     <h2>See it run on your work</h2>
     <p>Get in touch with Mechanical Rock to book a live simulation, or to talk about implementing a line with your team.</p>
@@ -539,6 +644,96 @@ footer{{color:var(--grey);font-size:14px;padding:0 0 40px}}
 """
 brochure_check("index.html (overview)", page)
 (HERE / "index.html").write_text(page, encoding="utf-8")
+
+COMPANY_CSS = """
+header.slim{padding:28px 0 44px}
+header.slim .back{color:#fff;font-weight:700}
+.grid{width:calc(100% + 16px);border-collapse:separate;border-spacing:8px;table-layout:fixed;margin:12px -8px 0}
+.grid th,.grid td{text-align:left;vertical-align:top;border-radius:12px;padding:14px}
+.grid thead th{background:var(--ch);color:#fff;font-weight:400;font-size:14px}
+.grid thead th strong{display:block;color:var(--gold);font-size:18px}
+.grid thead td{padding:0}
+.grid tbody th{background:var(--teal);color:var(--ch);font-size:17px;font-weight:900}
+.grid tbody td{background:var(--tint)}
+.grid tbody td:nth-child(4){background:#FDF1DD}
+.grid ul{margin:0;padding:0;list-style:none;font-size:14px}
+.grid li+li{margin-top:8px;padding-top:8px;border-top:1px solid rgba(51,49,50,.18)}
+.grid .stage{display:none}
+@media (max-width:900px){
+.grid,.grid tbody,.grid tr,.grid tbody th,.grid td{display:block;width:100%}
+.grid{width:100%;margin:12px 0 0}.grid thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.grid tr{margin-bottom:28px}.grid tbody th{font-size:21px}.grid tbody td{margin-top:8px}
+.grid .stage{display:block;font-weight:900;color:var(--teald);margin-bottom:6px}
+}
+</style>"""
+head = page.split("<body>", 1)[0]
+for old, new in (
+    ("<title>MechOS by Mechanical Rock</title>", "<title>MechOS across the company | Mechanical Rock</title>"),
+    ("MechOS is for business leaders who answer for software: faster decisions, safer go-live and measured value. By Mechanical Rock.",
+     "MechOS use cases for finance, HR, sales and marketing, customer service, and legal, from first scope to a team that runs it."),
+    ("</style>", COMPANY_CSS),
+):
+    if head.count(old) != 1:
+        raise RuntimeError(f"company page head: expected one {old[:40]!r}")
+    head = head.replace(old, new, 1)
+stage_heads = "".join(
+    f'<th scope="col"><strong>{i}. {escape(n)}</strong>{escape(t)}</th>' for i, (n, t) in enumerate(STAGES, 1))
+rows = "".join(
+    f'<tr><th scope="row">{escape(dept)}</th>' + "".join(
+        f'<td><span class="stage" aria-hidden="true">{i}. {escape(STAGES[i - 1][0])}</span><ul>'
+        + "".join(f"<li>{escape(u)}</li>" for u in cell) + "</ul></td>"
+        for i, cell in enumerate(cells, 1)) + "</tr>"
+    for dept, _, cells in DEPARTMENTS)
+rollout_html = "".join(
+    f'<div class="step"><span class="num">{i}</span><h3>{escape(h)}</h3><p>{escape(t)}</p></div>'
+    for i, (h, t) in enumerate(ROLLOUT, 1))
+company = f"""{head}<body>
+<header class="slim">
+  <div class="wrap">
+    <a class="back" href="index.html">Back to the MechOS overview</a>
+    <h1>MechOS across the company</h1>
+    <p>Change how a whole company works, one department at a time. Agents prepare the work, your people make the decisions, and every department can show what changed.</p>
+    <a class="btn" href="{MAILTO}">Talk to us about your first department</a>
+    <a class="btn alt" href="#rollout">How it rolls out</a>
+  </div>
+</header>
+<main class="wrap">
+  <section id="departments">
+    <h2>Use cases by department and stage</h2>
+    <p class="lead">Every department goes through the same five stages. Start with one use case and add the next when the measures hold.</p>
+    <table class="grid">
+      <thead><tr><td></td>{stage_heads}</tr></thead>
+      <tbody>{rows}</tbody>
+    </table>
+  </section>
+  <section id="rollout">
+    <h2>How it rolls out</h2>
+    <p class="lead">Departments join in waves. A small team inside your company leads it, with a champion in each department, and we step back as they take over.</p>
+    <div class="steps by3">{rollout_html}</div>
+  </section>
+  <section id="board">
+    <h2>One view for the board</h2>
+    <p class="lead">Each department keeps its own measures. The board reads them side by side.</p>
+    <div class="parts">
+      <div class="part"><h3>Outcome</h3><p>The measure each department set out to move, from its starting point to today.</p></div>
+      <div class="part"><h3>Counter-measure</h3><p>The thing that must hold while it moves, such as accuracy or complaints.</p></div>
+      <div class="part"><h3>Spend</h3><p>AI usage this month against the cap, with a named owner for every line.</p></div>
+      <div class="part"><h3>Decisions</h3><p>Who said yes to going live, taking ownership and opening the next wave, and when.</p></div>
+    </div>
+    <div class="simlinks"><a href="index.html#value">More on finance and value</a></div>
+  </section>
+  <div class="cta">
+    <h2>Pick your first department</h2>
+    <p>Tell us where the work is slow or costly. We'll show you that line running, with your own people as the approvers.</p>
+    <a class="btn" href="{MAILTO}">{CONTACT}</a>
+  </div>
+</main>
+<footer class="wrap"><p>Developed by Mechanical Rock UK. &copy; 2026 Mechanical Rock UK. MechOS is closed source. This overview is public; MechOS itself is not.</p></footer>
+</body>
+</html>
+"""
+assert_public("company.html", company)
+(HERE / "company.html").write_text(company, encoding="utf-8")
 (HERE / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 (HERE / ".nojekyll").write_text("", encoding="utf-8")
-print("built index.html")
+print("built index.html and company.html")
